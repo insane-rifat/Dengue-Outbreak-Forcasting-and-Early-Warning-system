@@ -3,7 +3,7 @@
 One representative point per region (listed below; approximation, see report). Open-Meteo data is
 CC BY 4.0 (attribution: "Weather data by Open-Meteo.com"); free tier is for non-commercial use.
 NASA POWER is used automatically as a backup for a region if Open-Meteo fails.
-Output: output/weather_daily.csv (date, region, variables, source). Missing stays empty.
+Output: output/weather/<REGION>.csv per region (resumable) and combined output/weather_daily.csv (date, region, variables, source). Missing stays empty.
 Run: python data_audit/scripts/weather.py --start 2019-01-01
 """
 import argparse, csv, time, datetime as dt
@@ -34,7 +34,7 @@ def open_meteo(lat, lon, start, end):
         r = requests.get("https://archive-api.open-meteo.com/v1/archive", headers=UA, timeout=120, params={
             "latitude": lat, "longitude": lon, "start_date": start, "end_date": end,
             "daily": ",".join(OM_VARS), "timezone": "Asia/Dhaka"})
-        if r.status_code == 429: time.sleep(60 * (attempt + 1)); continue
+        if r.status_code == 429: print("429, waiting", 120 * (attempt + 1), flush=True); time.sleep(120 * (attempt + 1)); continue
         r.raise_for_status(); d = r.json()["daily"]
         return [{"date": t, **{v: d[v][i] for v in OM_VARS}} for i, t in enumerate(d["time"])]
     raise RuntimeError("open-meteo rate limited")
@@ -51,18 +51,34 @@ def nasa_power(lat, lon, start, end):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--start", default="2019-01-01")
+    ap.add_argument("--source", choices=["open-meteo", "nasa-power"], default="open-meteo",
+                    help="nasa-power builds a full second set in output/weather_nasa/ for consistency checks")
     ap.add_argument("--end", default=(dt.date.today() - dt.timedelta(days=7)).isoformat()); a = ap.parse_args()
-    out = ROOT / "output" / "weather_daily.csv"
-    with out.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["date", "region", *OM_VARS, "source", "lat", "lon"]); w.writeheader()
-        for code, (lat, lon, _) in POINTS.items():
-            try:
-                rows, src = open_meteo(lat, lon, a.start, a.end), "open-meteo-era5"
-            except Exception as e:
-                print(code, "open-meteo failed:", e, "-> NASA POWER"); rows, src = nasa_power(lat, lon, a.start, a.end), "nasa-power"
+    outdir = ROOT / "output" / ("weather" if a.source == "open-meteo" else "weather_nasa"); outdir.mkdir(parents=True, exist_ok=True)
+    fields = ["date", "region", *OM_VARS, "source", "lat", "lon"]
+    for code, (lat, lon, _) in POINTS.items():
+        dest = outdir / f"{code}.csv"
+        if dest.exists() and not (a.source == "open-meteo" and "nasa-power" in dest.read_text()[:2000]):
+            print(code, "already done, skipping"); continue
+        if a.source == "nasa-power":
+            rows, src = nasa_power(lat, lon, a.start, a.end), "nasa-power"
+        else:
+          try:
+            rows, src = open_meteo(lat, lon, a.start, a.end), "open-meteo-era5"
+          except Exception as e:
+            print(code, "open-meteo failed:", e, "-> NASA POWER"); rows, src = nasa_power(lat, lon, a.start, a.end), "nasa-power"
+        tmp = dest.with_suffix(".tmp")
+        with tmp.open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=fields); w.writeheader()
             for r in rows:
                 w.writerow({**{k: ("" if v is None else v) for k, v in r.items()}, "region": code, "source": src, "lat": lat, "lon": lon})
-            print(code, src, len(rows), flush=True); time.sleep(5)
+        tmp.rename(dest); print(code, src, len(rows), flush=True); time.sleep(20)
+    files = sorted(outdir.glob("*.csv"))
+    with (ROOT / "output" / ("weather_daily.csv" if a.source == "open-meteo" else "weather_daily_nasa.csv")).open("w", newline="") as f:
+        for i, fp in enumerate(files):
+            lines = fp.read_text().splitlines(True)
+            f.writelines(lines if i == 0 else lines[1:])
+    print("combined", len(files), "regions")
 
 if __name__ == "__main__":
     main()
