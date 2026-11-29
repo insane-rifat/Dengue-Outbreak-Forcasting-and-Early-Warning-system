@@ -64,6 +64,31 @@ def parse_english(r):
                  "parse_note": "; ".join(notes)})
     return rows
 
+def resolve_date_collisions(out):
+    """If the PDF's printed date clashes with another report, decide by the year-to-date sequence:
+    a later report has a larger national admissions_ytd. The report that does not fit goes back
+    to the date given in the DGHS list title, and the note says why."""
+    from collections import defaultdict
+    nat = {x["source_url"]: x for x in out if x["region"] == "NATIONAL"}
+    by_date = defaultdict(list)
+    for u, x in nat.items(): by_date[x["report_date"]].append(u)
+    for d, urls in by_date.items():
+        if len(urls) < 2: continue
+        for u in urls:
+            m = re.search(r"list_title_date=(\d{4}-\d{2}-\d{2})", nat[u]["parse_note"])
+            if not m: continue
+            list_date = m.group(1)
+            others = [nat[o] for o in urls if o != u]
+            ytd = nat[u]["admissions_ytd"]
+            fits_list = all(ytd != "" and o["admissions_ytd"] != "" and
+                            ((list_date > d and ytd > o["admissions_ytd"]) or (list_date < d and ytd < o["admissions_ytd"])) for o in others)
+            if fits_list:
+                for x in out:
+                    if x["source_url"] == u:
+                        x["report_date"] = list_date
+                        x["parse_note"] = x["parse_note"].replace("report_date taken from the PDF itself",
+                            f"PDF prints {d} but year-to-date sequence shows it is the {list_date} report (DGHS date typo); list date used")
+
 def main():
     man = [r for r in csv.DictReader((ROOT / "output" / "download_manifest.csv").open())
            if r["source_type"] == "dghs_official_misc" and r["local_path"]]
@@ -96,6 +121,7 @@ def main():
         if not rows and not total:
             out.append({**{f: "" for f in FIELDS}, "report_date": date, "source_url": r["url"], "sha256": r["sha256"],
                         "parse_status": "failed", "parse_note": "no table found"})
+    resolve_date_collisions(out)
     out.sort(key=lambda x: (x["report_date"], x["region"]))
     with (ROOT / "output" / "dghs_daily_parsed.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS); w.writeheader(); w.writerows(out)
