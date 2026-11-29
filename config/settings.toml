@@ -1,0 +1,53 @@
+# DengueWatch Bangladesh settings. Every tunable number lives here.
+# Changing a value here changes behaviour without changing code.
+
+[paths]
+database = "data/denguewatch.db"
+raw_dir = "data/raw"
+model_dir = "models/artifacts"
+lock_file = "data/run.lock"
+
+[dghs]
+# Official archive page that lists daily press-release PDFs.
+archive_pages = [
+  "https://dghs.gov.bd/pages/static-pages/dengue-press-release-gxrgtg-6a9eb4cc7a024513d1b8c896",
+]
+# Direct PDF address pattern seen on the archive page. {ymd} = YYYYMMDD.
+pdf_url_pattern = "https://dashboard.dghs.gov.bd/osource/images/docs/vpr/{ymd}_dengue_all.pdf"
+user_agent = "DengueWatch-Bangladesh/0.1 (student capstone research; polite: 1 request per second)"
+request_delay_seconds = 1.0
+timeout_seconds = 60
+max_retries = 3
+
+[weather]
+provider = "open-meteo"
+backup_provider = "nasa-power"
+open_meteo_archive_url = "https://archive-api.open-meteo.com/v1/archive"
+nasa_power_url = "https://power.larc.nasa.gov/api/temporal/daily/point"
+start_date = "2019-01-01"
+
+[weeks]
+# How a "week" is defined. "iso" = Monday to Sunday (ISO 8601).
+# Decision pending the data audit: switch to DGHS EPI weeks if their definition is confirmed.
+definition = "iso"
+
+[models]
+horizons = [1, 2]
+# Seasons (years) kept aside as the final test. Touched once only.
+holdout_years = [2026]
+min_train_weeks = 52
+
+[monitoring]
+# Fallback rule: if the ML model was worse than persistence over the last N complete weeks, use persistence.
+fallback_window_weeks = 6
+# Drift rule: this many consecutive same-direction errors outside the 80% backtest error band.
+drift_consecutive = 3
+correction_enabled = false
+
+[risk]
+# Thresholds are percentiles of in-season weekly admissions in training years, per region.
+moderate_percentile = 75
+high_percentile = 90
+in_season_months = [6, 7, 8, 9, 10, 11]
+# High is only raised after this many consecutive elevated updates.
+high_persistence_updates = 2

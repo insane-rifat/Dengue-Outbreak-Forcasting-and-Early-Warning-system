@@ -1,0 +1,15 @@
+# Exact versions tested on 29 Nov 2026 (Python 3.13; 3.11+ should work)
+pandas==3.0.5
+numpy==2.5.3
+scikit-learn==1.9.1
+joblib==1.6.0
+SQLAlchemy==2.1.9
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.13.5
+requests==2.34.2
+beautifulsoup4==4.15.0
+pdfplumber==0.11.10
+python-multipart==0.0.32
+pytest==9.1.1
+httpx2==2.13.1  # used by FastAPI test client
