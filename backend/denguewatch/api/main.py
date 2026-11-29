@@ -89,7 +89,8 @@ def regions():
 def _latest_assessments(s, horizon_target: int = 1):
     out = {}
     for code in ALL_CODES:
-        ra = s.scalar(select(RiskAssessment).where(RiskAssessment.region == code).order_by(RiskAssessment.issued_for_week.desc()))
+        ra = s.scalar(select(RiskAssessment).where(RiskAssessment.region == code, RiskAssessment.is_current.is_(True))
+                          .order_by(RiskAssessment.issued_for_week.desc(), RiskAssessment.id.desc()))
         if ra:
             out[code] = ra
     return out
@@ -106,7 +107,8 @@ def overview(s=Depends(db)):
                              .order_by(WeeklyAdmission.week_start.desc()))
         fcs = {}
         if last_week:
-            for f in s.scalars(select(Forecast).where(Forecast.region == code, Forecast.issued_for_week == last_week.week_start)):
+            for f in s.scalars(select(Forecast).where(Forecast.region == code, Forecast.issued_for_week == last_week.week_start,
+                                                   Forecast.is_current.is_(True))):
                 dlo, dhi = widen(f.original_value, f.lower_80, f.upper_80, fr["widen_factor"])
                 fcs[f"h{f.horizon}"] = {"target_week": f.target_week_start, "value": f.original_value,
                                         "lower_80": f.lower_80, "upper_80": f.upper_80, "model": f.model_name,
@@ -134,7 +136,7 @@ def region_history(code: str, weeks: int = 156, s=Depends(db)):
     w = s.scalars(select(WeeklyAdmission).where(WeeklyAdmission.region == code)
                   .order_by(WeeklyAdmission.week_start.desc()).limit(weeks)).all()[::-1]
     start = w[0].week_start if w else None
-    fq = select(Forecast).where(Forecast.region == code)
+    fq = select(Forecast).where(Forecast.region == code, Forecast.is_current.is_(True))
     if start:
         fq = fq.where(Forecast.target_week_start >= start)
     fcs = s.scalars(fq.order_by(Forecast.target_week_start)).all()
@@ -157,7 +159,7 @@ def latest_forecasts(s=Depends(db)):
     latest = s.scalar(select(func.max(Forecast.issued_for_week)))
     if latest is None:
         return {"issued_for_week": None, "forecasts": []}
-    fcs = s.scalars(select(Forecast).where(Forecast.issued_for_week == latest).order_by(Forecast.region, Forecast.horizon)).all()
+    fcs = s.scalars(select(Forecast).where(Forecast.issued_for_week == latest, Forecast.is_current.is_(True)).order_by(Forecast.region, Forecast.horizon)).all()
     return {"issued_for_week": latest, "forecasts": [
         {**region_name(f.region), "horizon": f.horizon, "target_week": f.target_week_start, "value": f.original_value,
          "lower_80": f.lower_80, "upper_80": f.upper_80, "model": f.model_name, "used_fallback": f.used_fallback,
@@ -230,7 +232,8 @@ def _csv(rows: list[dict], filename: str) -> StreamingResponse:
 def export_forecasts(s=Depends(db)):
     rows = [{"region": f.region, "issued_for_week": f.issued_for_week, "target_week_start": f.target_week_start,
              "horizon": f.horizon, "model": f.model_name, "original_value": round(f.original_value, 1),
-             "lower_80": f.lower_80, "upper_80": f.upper_80, "used_fallback": f.used_fallback}
+             "lower_80": f.lower_80, "upper_80": f.upper_80, "used_fallback": f.used_fallback,
+             "is_current": f.is_current}
             for f in s.scalars(select(Forecast).order_by(Forecast.issued_for_week, Forecast.region, Forecast.horizon))]
     return _csv(rows, "denguewatch_forecasts.csv")
 

@@ -95,8 +95,10 @@ def main(argv: list[str] | None = None) -> int:
         from sqlalchemy import select
 
         from .db import ModelVersion
-        if a.if_missing and s.scalar(select(ModelVersion.id).where(ModelVersion.name.like("community-%"))):
-            print("community study already stored; skipping (run without --if-missing to repeat it)")
+        wanted = get_settings().section("community_study").get("models", [])
+        have = set(s.scalars(select(ModelVersion.model_type).where(ModelVersion.name.like("community-%"))).all())
+        if a.if_missing and have and set(wanted) <= have:
+            print("community study already stored for every configured model; skipping (run without --if-missing to repeat it)")
             return 0
         res = run_study(s)
         docs = get_settings().root / "docs"

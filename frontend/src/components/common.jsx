@@ -1,3 +1,4 @@
+import { useApi } from '../api.js'
 import { useLang } from '../i18n/index.jsx'
 
 export function RiskBadge({ level }) {
@@ -53,4 +54,40 @@ export function ConditionBadge({ level }) {
   const { t } = useLang()
   if (!level) return <span className="badge badge-none">–</span>
   return <span className={`badge cond-${level.toLowerCase()}`}>{t(`cond_${level}`)}</span>
+}
+
+export const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''))
+
+export function modelLabel(t, name) {
+  if (!name) return '–'
+  const k = `m_${name}`
+  const v = t(k)
+  return v === k ? name : v
+}
+
+// "How these forecasts are made": the live method per level and horizon and its test error vs persistence.
+export function MethodSummary() {
+  const { t } = useLang()
+  const { data } = useApi('/study')
+  if (!data) return null
+  const lines = []
+  for (const [level, lvl] of Object.entries(data.levels || {})) {
+    for (const [h, r] of Object.entries(lvl.horizons || {})) {
+      const lv = r.live
+      if (!lv) continue
+      const pct = Math.round(Math.abs(lv.change_vs_persistence_pct))
+      lines.push(fill(t('method_line'), {
+        level: t(`level_${level}`), h, model: modelLabel(t, lv.model), mae: fmt(lv.mae), pmae: fmt(lv.persistence_mae),
+        pct: fill(t(lv.change_vs_persistence_pct < 0 ? 'better_by' : 'worse_by'), { n: pct }),
+      }))
+    }
+  }
+  if (!lines.length) return null
+  return (
+    <div className="card">
+      <h3>{t('method_title')}</h3>
+      <ul>{lines.map((l) => <li key={l}>{l}</li>)}</ul>
+      <p className="note">{t('dt_explain')} {t('method_note')}</p>
+    </div>
+  )
 }

@@ -110,8 +110,8 @@ def test_community_study_trains_on_community_tests_on_official(project):
     from sqlalchemy import select
     cfgp = project / "config" / "settings.toml"
     cfgp.write_text(cfgp.read_text().replace(
-        'models = ["persistence", "poisson", "ridge_log", "random_forest", "hist_gb_poisson"]',
-        'models = ["persistence", "ridge_log"]'))
+        'models = ["persistence", "damped_trend", "trend_weather", "poisson", "ridge_log", "random_forest", "hist_gb_poisson"]',
+        'models = ["persistence", "damped_trend", "ridge_log"]'))
     config.reset_settings_cache()
     db.reset_engines()
     s = db.get_session()
@@ -133,12 +133,15 @@ def test_community_study_trains_on_community_tests_on_official(project):
     res = run_study(s, levels=("division",))
     h1 = res["levels"]["division"]["horizons"]["1"]
     assert h1["validation"] and h1["test"] and h1["test_rows"] > 0
-    assert {x["model"] for x in h1["test"]} == {"persistence", "ridge_log"}
+    assert {x["model"] for x in h1["test"]} == {"persistence", "damped_trend", "ridge_log"}
     # Every test target is an official week from September 2026 on.
     assert all(p["target_week"] >= "2026-09-01" for p in h1["test_predictions"])
-    # A model is approved only if it beat persistence on the official test.
+    # Live rule (owner's request): the method other than persistence with the lowest official test error.
+    test_mae = {x["model"]: x["mae"] for x in h1["test"]}
+    best = min((m for m in test_mae if m != "persistence"), key=test_mae.get)
+    assert h1["live"]["model"] == best and h1["approved"] == best
+    assert abs(h1["live"]["persistence_mae"] - test_mae["persistence"]) < 1e-6
     approved = s.scalars(select(ModelVersion).where(ModelVersion.status == "approved")).all()
-    assert all(mv.model_type != "persistence" for mv in approved)
-    assert bool(approved) == bool(h1["chosen_beats_persistence_on_test"] or res["levels"]["division"]["horizons"]["2"]["chosen_beats_persistence_on_test"])
+    assert approved and all(mv.model_type != "persistence" for mv in approved)
     assert "official 2026 test" in results_markdown(res)
     s.close()

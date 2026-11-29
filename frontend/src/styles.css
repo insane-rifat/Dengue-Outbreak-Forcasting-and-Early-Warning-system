@@ -50,3 +50,4 @@ footer { margin-top: 30px; color: var(--muted); font-size: .85rem; border-top: 1
 .warning-soft { background: #f0fdfa; border-left: 4px solid #0f766e; padding: 8px 12px; }
 .selected-row { background: #f1f5f9; }
 sup { font-size: 0.7em; color: #b45309; }
+.live-tag { color: #0f766e; }

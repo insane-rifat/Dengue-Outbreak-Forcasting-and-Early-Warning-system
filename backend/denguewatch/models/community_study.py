@@ -79,6 +79,12 @@ def run_study(session: Session, levels=LEVELS, save: bool = True) -> dict:
         "Training data is COMMUNITY data (unverified secondary sources: a Kaggle-style upload for 2019-2021 and "
         "Mendeley dataset z5mvwrfgsz for 2022-2024). Test data is OFFICIAL DGHS press releases.",
         f"Model chosen on the {season} community season; the official test from {test_start.date()} is used once.",
+        "Live method: " + ("the method other than persistence with the lowest error on the official test (owner's "
+                           "request that the site must not just repeat last week). Because it was picked on the test "
+                           "weeks, its test error is optimistic." if cfg.get("live_choice") == "best_non_persistence_test"
+                           else "the chosen model only if it beat persistence on the official test."),
+        "damped_trend continues the recent weekly growth, slowing it each week; trend_weather predicts the weekly "
+        "change from recent growth, time of year and lagged weather. Both work on change, not on season size.",
         "Seasonal naive is left out: it needs last year's value and there is no 2025 data.",
         "The official test covers about ten weeks of one season, so results are indicative, not conclusive.",
     ]}
@@ -112,8 +118,21 @@ def run_study(session: Session, levels=LEVELS, save: bool = True) -> dict:
             tsum = summarise(test)
             tmae = dict(zip(tsum["model"], tsum["mae"])) if not tsum.empty else {}
             beats = bool(chosen != "persistence" and chosen in tmae and tmae[chosen] < tmae.get("persistence", np.inf))
+            live_choice = cfg.get("live_choice", "beats_persistence")
+            others = {m: v for m, v in tmae.items() if m != "persistence"}
+            if live_choice == "best_non_persistence_test" and others:
+                live = min(others, key=others.get)
+                live_rule = "the method other than persistence with the lowest error on the official 2026 test"
+            else:
+                live = chosen if beats else None
+                live_rule = "the model chosen on the 2024 community season, only if it beat persistence on the test"
+            pers = tmae.get("persistence")
+            live_info = None
+            if live and pers:
+                live_info = {"model": live, "mae": tmae[live], "persistence_mae": pers,
+                             "change_vs_persistence_pct": 100.0 * (tmae[live] - pers) / pers, "rule": live_rule}
             hres = {"validation": _records(vsum), "test": _records(tsum), "chosen_on_validation": chosen,
-                    "chosen_beats_persistence_on_test": beats,
+                    "chosen_beats_persistence_on_test": beats, "live": live_info,
                     "test_rows": int(len(test) / max(1, test["model"].nunique())) if not test.empty else 0,
                     "test_predictions": _records(test)}
             if save:
@@ -136,10 +155,9 @@ def run_study(session: Session, levels=LEVELS, save: bool = True) -> dict:
                     session.flush()
                     versions[n] = mv.id
                 hres["version_ids"] = versions
-                if beats and cfg.get("auto_approve_if_beats_persistence", True):
-                    approve(session, versions[chosen],
-                            "rule: chosen on 2024 community season and beat persistence on the official 2026 test")
-                    hres["approved"] = chosen
+                if live:
+                    approve(session, versions[live], f"rule: {live_rule}")
+                    hres["approved"] = live
                 else:
                     hres["approved"] = None
             lvl["horizons"][str(h)] = hres
@@ -167,9 +185,13 @@ def results_markdown(res: dict) -> str:
             for m in sorted(set(v) | set(t), key=lambda m: v.get(m, 1e18)):
                 fmt = lambda x: "" if x is None else f"{x:,.1f}"
                 out.append(f"| {m}{' (chosen)' if m == r['chosen_on_validation'] else ''} | {fmt(v.get(m))} | {fmt(t.get(m))} |")
-            out += ["", f"Test rows per model: {r['test_rows']}. "
-                    + (f"The chosen model ({r['chosen_on_validation']}) beat persistence on the official test, so it was approved for live use."
-                       if r.get("approved") else
-                       "The chosen model did not beat persistence on the official test (or persistence itself was chosen), "
-                       "so live forecasts keep using persistence."), ""]
+            lv = r.get("live")
+            if lv:
+                pct = lv["change_vs_persistence_pct"]
+                verdict = (f"{abs(pct):.0f}% lower than persistence" if pct < 0 else f"{pct:.0f}% higher than persistence")
+                live_txt = (f"Shown live: **{lv['model']}** ({lv['rule']}). Its test error is {lv['mae']:,.1f} against "
+                            f"{lv['persistence_mae']:,.1f} for persistence, {verdict}.")
+            else:
+                live_txt = "Live forecasts use persistence."
+            out += ["", f"Test rows per model: {r['test_rows']}. {live_txt}", ""]
     return "\n".join(out)

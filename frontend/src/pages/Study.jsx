@@ -28,14 +28,14 @@ export default function Study() {
                   <tbody>
                     {models.map((m) => (
                       <tr key={m}>
-                        <td>{m}{m === r.chosen_on_validation ? <strong> ({t('chosen')})</strong> : ''}</td>
+                        <td>{m}{m === r.chosen_on_validation ? <strong> ({t('chosen')})</strong> : ''}{r.live?.model === m ? <strong className="live-tag"> ({t('shown_live')})</strong> : ''}</td>
                         <td>{fmt(v[m])}</td>
                         <td>{te[m] === best ? <strong>{fmt(te[m])}</strong> : fmt(te[m])}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                <p className="muted">{t('test_rows')}: {r.test_rows}. {r.approved ? `${r.approved}: ${t('approved_live')}.` : `${t('kept_persistence')}.`}</p>
+                <p className="muted">{t('test_rows')}: {r.test_rows}. {r.live ? `${r.live.model}: ${t('approved_live')} (${r.live.change_vs_persistence_pct < 0 ? '' : '+'}${Math.round(r.live.change_vs_persistence_pct)}% vs persistence).` : `${t('kept_persistence')}.`}</p>
               </div>
             )
           })}

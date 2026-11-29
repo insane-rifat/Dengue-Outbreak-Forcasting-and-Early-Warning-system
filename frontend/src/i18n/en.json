@@ -94,5 +94,19 @@
   "threshold_source": "Thresholds from",
   "readonly_demo": "This public site is a read-only demo. The admin page works on the laptop version.",
   "data_sources_note": "Training data: community datasets (Kaggle-style upload 2019–2021, Mendeley 2022–2024), unverified. Test and live data: official DGHS press releases.",
-  "risk_own_history": "How to read the risk level: each region is compared only with its own past weeks, not with other regions. A region with very large past seasons (such as Dhaka Division, which includes the 2023 outbreak) can show 'Low' at a high number, while a region with very small past numbers (such as Sylhet) can show 'Moderate' at a small number. These thresholds come from community data (2019–2024, unverified), so treat the levels as a rough guide."
+  "risk_own_history": "How to read the risk level: each region is compared only with its own past weeks, not with other regions. A region with very large past seasons (such as Dhaka Division, which includes the 2023 outbreak) can show 'Low' at a high number, while a region with very small past numbers (such as Sylhet) can show 'Moderate' at a small number. These thresholds come from community data (2019–2024, unverified), so treat the levels as a rough guide.",
+  "m_persistence": "Persistence (same as last week)",
+  "m_damped_trend": "Damped trend",
+  "m_trend_weather": "Trend + weather",
+  "m_poisson": "Poisson regression",
+  "m_ridge_log": "Ridge (log)",
+  "m_random_forest": "Random forest",
+  "m_hist_gb_poisson": "Gradient boosting",
+  "method_title": "How these forecasts are made",
+  "method_line": "{level}, {h}-week: {model}. Average error on the official Sep–Nov 2026 test weeks: {mae} admissions per week, against {pmae} for persistence ({pct}).",
+  "better_by": "{n}% lower error than persistence",
+  "worse_by": "{n}% higher error than persistence",
+  "method_note": "Persistence simply repeats last week. The method shown was picked as the most accurate method other than persistence on those same test weeks, so its score is optimistic. Full results: Model study page.",
+  "shown_live": "shown live",
+  "dt_explain": "Damped trend continues the recent week-to-week change and slows it down each week."
 }

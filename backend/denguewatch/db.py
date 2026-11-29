@@ -153,7 +153,9 @@ class ModelVersion(Base):
 
 class Forecast(Base):
     __tablename__ = "forecasts"
-    __table_args__ = (UniqueConstraint("region", "target_week_start", "horizon", "issued_for_week"),)
+    # One forecast per region, week, horizon AND model. If the live model changes, a new row is
+    # added and the old one is kept (is_current = False); original values are never changed.
+    __table_args__ = (UniqueConstraint("region", "target_week_start", "horizon", "issued_for_week", "model_name"),)
     id: Mapped[int] = mapped_column(primary_key=True)
     region: Mapped[str] = mapped_column(String(20))
     issued_for_week: Mapped[date] = mapped_column(Date)  # last complete week the forecast was made from
@@ -167,6 +169,7 @@ class Forecast(Base):
     upper_80: Mapped[float | None] = mapped_column(Float, nullable=True)
     used_fallback: Mapped[bool] = mapped_column(Boolean, default=False)
     explanation: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON
+    is_current: Mapped[bool] = mapped_column(Boolean, default=True)
     issued_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
@@ -193,8 +196,11 @@ class MonitorEvent(Base):
 
 class RiskAssessment(Base):
     __tablename__ = "risk_assessments"
-    __table_args__ = (UniqueConstraint("region", "target_week_start", "issued_for_week"),)
+    # One assessment per forecast version (forecast_id). Rows from before v0.3 have no forecast_id.
+    __table_args__ = (UniqueConstraint("region", "target_week_start", "issued_for_week", "forecast_id"),)
     id: Mapped[int] = mapped_column(primary_key=True)
+    forecast_id: Mapped[int | None] = mapped_column(ForeignKey("forecasts.id"), nullable=True)
+    is_current: Mapped[bool] = mapped_column(Boolean, default=True)
     region: Mapped[str] = mapped_column(String(20))
     issued_for_week: Mapped[date] = mapped_column(Date)
     target_week_start: Mapped[date] = mapped_column(Date)
@@ -250,8 +256,40 @@ def get_engine(db_path: Path | str | None = None) -> Engine:
             cur.close()
 
         Base.metadata.create_all(engine)
+        _migrate(engine)
         _engines[path] = engine
     return _engines[path]
+
+
+def _migrate(engine: Engine) -> None:
+    """Upgrade a database made by an older version, keeping every row unchanged.
+
+    v0.3: forecasts and risk_assessments gained is_current (and risk_assessments forecast_id), and
+    their unique keys now allow a second version. SQLite cannot change a unique key in place, so
+    each table is copied into the new layout."""
+    from sqlalchemy import text
+
+    for table in (Forecast.__table__, RiskAssessment.__table__):
+        with engine.connect() as con:
+            cols = [r[1] for r in con.execute(text(f"PRAGMA table_info({table.name})"))]
+        if "is_current" in cols:
+            continue
+        raw = engine.raw_connection()
+        try:
+            cur = raw.cursor()
+            cur.execute("PRAGMA foreign_keys=OFF")
+            cur.execute("PRAGMA legacy_alter_table=ON")  # other tables keep pointing at the original name
+            cur.execute(f"ALTER TABLE {table.name} RENAME TO {table.name}_v02")
+            raw.commit()
+            table.create(bind=engine)
+            names = ", ".join(cols)
+            cur.execute(f"INSERT INTO {table.name} ({names}, is_current) SELECT {names}, 1 FROM {table.name}_v02")
+            cur.execute(f"DROP TABLE {table.name}_v02")
+            cur.execute("PRAGMA legacy_alter_table=OFF")
+            cur.execute("PRAGMA foreign_keys=ON")
+            raw.commit()
+        finally:
+            raw.close()
 
 
 def get_session(db_path: Path | str | None = None) -> Session:

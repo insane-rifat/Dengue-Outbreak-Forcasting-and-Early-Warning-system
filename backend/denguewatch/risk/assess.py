@@ -20,19 +20,26 @@ def assess_risk(session: Session, horizon: int = 1) -> dict:
         if t is None:
             stats["no_threshold"].append(region)
             continue
-        fcs = session.scalars(select(Forecast).where(Forecast.region == region, Forecast.horizon == horizon)
+        fcs = session.scalars(select(Forecast).where(Forecast.region == region, Forecast.horizon == horizon,
+                                                     Forecast.is_current.is_(True))
                               .order_by(Forecast.issued_for_week)).all()
         raws = [raw_level(f.corrected_value if f.corrected_value is not None else f.original_value, t) for f in fcs]
         shown = apply_persistence(raws, needed)
         for f, r, s in zip(fcs, raws, shown):
-            exists = session.scalar(select(RiskAssessment.id).where(RiskAssessment.region == region,
-                                                                    RiskAssessment.issued_for_week == f.issued_for_week,
-                                                                    RiskAssessment.target_week_start == f.target_week_start))
-            if exists:
-                continue
             value = f.corrected_value if f.corrected_value is not None else f.original_value
+            if session.scalar(select(RiskAssessment.id).where(RiskAssessment.forecast_id == f.id)):
+                continue
+            older = session.scalars(select(RiskAssessment).where(RiskAssessment.region == region,
+                                                                 RiskAssessment.issued_for_week == f.issued_for_week,
+                                                                 RiskAssessment.target_week_start == f.target_week_start,
+                                                                 RiskAssessment.is_current.is_(True))).all()
+            if any(o.forecast_id is None and abs(o.forecast_value - value) < 1e-9 for o in older):
+                continue  # made before v0.3 from this same forecast
+            for o in older:
+                o.is_current = False  # the forecast was replaced by a newer version; keep the old assessment
+
             en, bn = advisory(region, s, value, rising_note=(r == "High" and s != "High"))
-            session.add(RiskAssessment(region=region, issued_for_week=f.issued_for_week, target_week_start=f.target_week_start,
+            session.add(RiskAssessment(forecast_id=f.id, region=region, issued_for_week=f.issued_for_week, target_week_start=f.target_week_start,
                                        forecast_value=value, raw_level=r, level=s, moderate_threshold=t.moderate,
                                        high_threshold=t.high, advisory_en=en, advisory_bn=bn))
             stats["assessed"] += 1
