@@ -14,6 +14,10 @@ Commands
   approve-model ID --by NAME                  approve a model version for live use (Gate 2)
   list-models
   hash-password            make a password hash for .env
+  community-study          train on community data, test on official 2026 weeks; writes docs/community_study.*
+  export-static DIR        write every public API answer as JSON (for the GitHub Pages site)
+  save-state DIR           copy the database and approved model files to DIR (GitHub job)
+  load-seed                load data/seed/ (official CSV, weather, community data) into the database
 """
 from __future__ import annotations
 
@@ -55,6 +59,13 @@ def main(argv: list[str] | None = None) -> int:
     am.add_argument("--by", required=True)
     sub.add_parser("list-models")
     sub.add_parser("hash-password")
+    sub.add_parser("load-seed")
+    cs = sub.add_parser("community-study")
+    cs.add_argument("--if-missing", action="store_true", help="only run if no community-trained model is stored yet")
+    ss = sub.add_parser("save-state")
+    ss.add_argument("out_dir")
+    es = sub.add_parser("export-static")
+    es.add_argument("out_dir")
     a = p.parse_args(argv)
 
     from .db import get_session
@@ -75,6 +86,32 @@ def main(argv: list[str] | None = None) -> int:
     s = get_session()
     if a.cmd == "init-db":
         print("database ready")
+    elif a.cmd == "load-seed":
+        from .seed import load_seed
+        print(json.dumps(load_seed(s), indent=2, default=str))
+    elif a.cmd == "community-study":
+        from .config import get_settings
+        from .models.community_study import results_markdown, run_study
+        from sqlalchemy import select
+
+        from .db import ModelVersion
+        if a.if_missing and s.scalar(select(ModelVersion.id).where(ModelVersion.name.like("community-%"))):
+            print("community study already stored; skipping (run without --if-missing to repeat it)")
+            return 0
+        res = run_study(s)
+        docs = get_settings().root / "docs"
+        docs.mkdir(exist_ok=True)
+        (docs / "community_study.json").write_text(json.dumps(res, indent=1, default=str))
+        (docs / "community_study.md").write_text(results_markdown(res))
+        print(results_markdown(res))
+    elif a.cmd == "save-state":
+        from .state import save_state
+        s.close()
+        print(json.dumps(save_state(Path(a.out_dir)), indent=2))
+        return 0
+    elif a.cmd == "export-static":
+        from .export_static import export_static
+        print(json.dumps(export_static(Path(a.out_dir)), indent=2))
     elif a.cmd == "collect":
         from .ingest.dghs_collect import collect_new_reports
         print(json.dumps(collect_new_reports(s, limit=a.limit, since=a.since), indent=2, default=str))

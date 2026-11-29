@@ -1,0 +1,9 @@
+file,sha256,source_url,fetched_at
+PROVENANCE.csv,67d7cd6581b40fbc5daa307642f80a02edc84307cc71e5c643f06b06013a6d10,https://raw.githubusercontent.com/khalilurrrahmanridoykhan/bangladesh-dengue-2018-2025/main/data/raw/PROVENANCE.csv,2026-11-29T21:36:24Z
+dengue_annual_national.csv,f8fcc3c2d33a11d5372655eeb21c10cb827c17906bdff4c85e92531266522705,https://raw.githubusercontent.com/khalilurrrahmanridoykhan/bangladesh-dengue-2018-2025/main/data/raw/dengue_annual_national.csv,2026-11-29T21:36:24Z
+dengue_daily_2026.csv,c05e932635b90eb3799ee7916a49d1eb9d4ebf104f6ccb225b72c816cff4ad76,https://raw.githubusercontent.com/khalilurrrahmanridoykhan/bangladesh-dengue-2018-2025/main/data/raw/dengue_daily_2026.csv,2026-11-29T21:36:24Z
+dengue_division_2026.csv,56413745aba57efb959f52e3e69507e0a80aec307010595bd3717aa69b2b8a46,https://raw.githubusercontent.com/khalilurrrahmanridoykhan/bangladesh-dengue-2018-2025/main/data/raw/dengue_division_2026.csv,2026-11-29T21:36:24Z
+dengue_monthly_national.csv,b44ad7ef4af9aa4b4ba952ffa21acf373f530d200c8a0b72a8c8387b129e7a8b,https://raw.githubusercontent.com/khalilurrrahmanridoykhan/bangladesh-dengue-2018-2025/main/data/raw/dengue_monthly_national.csv,2026-11-29T21:36:24Z
+dengue_weekly_division_2026.csv,ad9882536feaf75f10cd8f953adde9c2acd7a39ea0d2e3610fe9fb6ade28d97b,https://raw.githubusercontent.com/khalilurrrahmanridoykhan/bangladesh-dengue-2018-2025/main/data/raw/dengue_weekly_division_2026.csv,2026-11-29T21:36:24Z
+dengue_weekly_national.csv,a0cb3f19a30b584d9ef60991eda79249fc9928b621d7d33c3304e17025c86435,https://raw.githubusercontent.com/khalilurrrahmanridoykhan/bangladesh-dengue-2018-2025/main/data/raw/dengue_weekly_national.csv,2026-11-29T21:36:24Z
+dengue_scrape_log.txt,db0acf3167c7ac7ee8a56f5422aa45647a02d70ebad55dbbecdae9d3ca2582f8,https://raw.githubusercontent.com/khalilurrrahmanridoykhan/bangladesh-dengue-2018-2025/main/data/raw/dengue_scrape_log.txt,2026-11-29T21:36:24Z

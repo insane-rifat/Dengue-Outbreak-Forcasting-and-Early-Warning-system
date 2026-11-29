@@ -51,6 +51,24 @@ def compute_thresholds(weekly: pd.DataFrame, exclude_years: list[int] | None = N
     return out
 
 
+def thresholds_with_fallback(session) -> tuple[dict[str, Thresholds], dict[str, str]]:
+    """Official in-season history first. Where a series has too little official history (for
+    example only 2026, which is the held-out test year), use the community data (2019-2024) and
+    say so. Returns (thresholds, source per region)."""
+    from ..data.aggregate import weekly_frame
+    from ..data.community import community_frame
+
+    weekly = weekly_frame(session, complete_only=True)
+    official = compute_thresholds(weekly) if not weekly.empty else {}
+    comm = community_frame(session)
+    community = compute_thresholds(comm, exclude_years=[]) if not comm.empty else {}
+    out, src = dict(official), {r: "official DGHS history" for r in official}
+    for r, t in community.items():
+        if r not in out:
+            out[r], src[r] = t, "community data 2019-2024 (unverified secondary)"
+    return out, src
+
+
 def raw_level(value: float, t: Thresholds) -> str:
     if value >= t.high:
         return "High"

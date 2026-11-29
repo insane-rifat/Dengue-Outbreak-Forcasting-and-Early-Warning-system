@@ -43,3 +43,10 @@ th { background: #f1f5f9; }
 .login input { width: 100%; padding: 6px; }
 .st-success { color: var(--low); } .st-failed { color: var(--high); } .st-skipped { color: var(--muted); }
 footer { margin-top: 30px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); padding-top: 12px; }
+
+.cond-low { background: #e0f2fe; color: #075985; }
+.cond-medium { background: #ccfbf1; color: #115e59; }
+.cond-high { background: #0f766e; color: #fff; }
+.warning-soft { background: #f0fdfa; border-left: 4px solid #0f766e; padding: 8px 12px; }
+.selected-row { background: #f1f5f9; }
+sup { font-size: 0.7em; color: #b45309; }

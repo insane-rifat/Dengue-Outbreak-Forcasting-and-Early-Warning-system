@@ -2,7 +2,9 @@
 
 A software-only web system that forecasts weekly dengue hospital admissions for each DGHS reporting region of Bangladesh, one and two weeks ahead, and shows a simple risk level (Low, Moderate, High) on a dashboard.
 
-**Status:** student capstone (BSc Software Engineering), first working version. The code runs end to end and its tests pass. It has been run on 74 days of real DGHS reports (4 Sep to 29 Nov 2026); the longer 2019 to 2026 history is not downloaded yet (see `docs/data_audit.md`). Until it is, forecasts use the simple persistence baseline and risk levels are not shown. The synthetic numbers in most tests are made by a formula and are never real data; `tests/test_real_pdfs.py` uses real DGHS PDFs.
+**Live demo:** https://insane-rifat.github.io/dengue-outbreak-forcasting-and-early-warning-system/ (updated every day at 21:30 Bangladesh time by a GitHub Actions job; see "The live website" below).
+
+**Status:** student capstone (BSc Software Engineering), working prototype. The code runs end to end and its tests pass. It runs on 76 days of real, official DGHS reports (4 Sep to 29 Nov 2026). The older official archive (2019 to 2026) could not be downloaded because the DGHS server was down, so the models are **trained on community datasets** (2019 to 2024, unverified secondary data) and **tested on the official 2026 weeks**. On that test no model beat the simple persistence baseline, so live forecasts use persistence (see `docs/community_study.md` and `docs/final_report.md`). The synthetic numbers in most tests are made by a formula and are never real data; `tests/test_real_pdfs.py` uses real DGHS PDFs.
 
 **This is decision support, not an official warning.** Forecasts are statistical estimates. Factors shown are associations, not causes.
 
@@ -17,7 +19,10 @@ A software-only web system that forecasts weekly dengue hospital admissions for 
 - Issues 1 and 2 week forecasts. Until an admin approves a model, it uses the persistence baseline.
 - Turns forecasts into risk levels, with a rule that High needs two updates in a row, and writes English and Bangla advisories.
 - Watches its own errors: if the approved model is worse than persistence for a region recently, it falls back to persistence and records why.
-- Shows it all on a website with four pages: Overview, Regional Explorer, Forecast Center and Admin.
+- Trains models on community data (2019 to 2024) and tests them once on official DGHS 2026 weeks; a model is used live only if it beat persistence on that test.
+- Shows a weather-based "conditions favour mosquito breeding" indicator (Low / Medium / High) per division. It is weather only, not a case count.
+- Shows how old the data is. As data gets older the forecast range shown gets wider, and after 14 days forecasts are marked "not reliable".
+- Shows it all on a website: Overview, Regional Explorer, Forecast Center, Mosquito conditions, Model study and Admin (laptop only).
 
 It does not diagnose anyone, use patient-level data, or replace DGHS, IEDCR or any official warning.
 
@@ -82,6 +87,22 @@ All commands below are run from the `backend` folder with the virtual environmen
    - For a demo you can instead run `npm run build` once; the API at http://localhost:8000 then serves the website too.
 6. **Schedule the daily job (Windows):** `powershell -ExecutionPolicy Bypass -File scripts\register_task.ps1`. It runs at 10:00 every day and at log-in, so a day missed while the laptop was off is caught up.
 
+### Load the saved datasets (fastest start)
+
+```powershell
+python -m denguewatch load-seed            # official 2026 figures, weather 2019-2026, community data 2019-2024
+python -m denguewatch community-study      # about 6 minutes: train on community, test on official 2026
+python -m denguewatch run-daily --offline  # weekly totals, forecasts, risk
+```
+
+`load-seed` reads `data/seed/` (see `data/seed/README.md`). Running it twice adds nothing.
+
+### The live website (GitHub Pages)
+
+`.github/workflows/site.yml` runs every day, on every push to `main`, and by hand (Actions tab, "Daily update and website", "Run workflow"). It restores yesterday's database, collects new DGHS reports and weather, runs the daily pipeline, exports every public API answer as JSON (`python -m denguewatch export-static`), builds the React site in static mode and publishes it to the `gh-pages` branch. If DGHS is down, it still publishes the last good data, and the site shows the data age. The public site is read-only; the Admin page only works on the laptop version.
+
+To build the same static site on your laptop: `bash scripts/build_site.sh` (add `OFFLINE=1` to skip internet steps), then open `frontend/dist/index.html` through any static server, for example `cd frontend/dist; python -m http.server`.
+
 ### Choosing a model (Gate 2)
 
 ```powershell
@@ -107,6 +128,7 @@ python -m denguewatch approve-model <ID> --by "your name"
 
 ## Known limits of this version
 
+- Training data is community (secondary, unverified) data; only about ten official weeks exist for testing, so the model comparison is indicative only.
 - The PDF reader is tested on the two 2026 layouts only. Reports from 2019 to Sep 2026 may use other layouts; any it cannot read fail the sum check and go to the review queue. See `docs/data_audit.md`.
 - A week is an ISO week (Monday to Sunday, by report date) until the audit confirms how DGHS defines its EPI weeks.
 - Weather uses one point per region; both Dhaka city corporations share the same weather.
@@ -116,5 +138,6 @@ python -m denguewatch approve-model <ID> --by "your name"
 
 ## Data sources and credits
 
-- DGHS (Directorate General of Health Services) daily dengue press releases, the only source used for training.
+- DGHS (Directorate General of Health Services) daily dengue press releases: official data, used for testing, live forecasts and monitoring.
+- Community datasets, used only for training and for risk thresholds where official history is missing, always labelled unverified: a Kaggle-style daily division file uploaded by the project owner (2019 to 2021) and Mendeley Data z5mvwrfgsz (2022 to 2024, CC BY 4.0). Provenance: `data/seed/community/raw/`.
 - Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), backup [NASA POWER](https://power.larc.nasa.gov/).

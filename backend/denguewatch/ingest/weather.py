@@ -87,3 +87,29 @@ def collect_weather(session: Session, end: date | None = None, http: requests.Se
                 stats["rows"] += 1
         session.commit()
     return stats
+
+
+def import_weather_csv(session: Session, path) -> dict:
+    """Load a weather CSV saved by the data-audit thread (Open-Meteo ERA5) into weather_daily.
+
+    Columns used: date, region, precipitation_sum, temperature_2m_mean, relative_humidity_2m_mean, source.
+    Existing (region, day) rows are kept as they are (idempotent)."""
+    import pandas as pd
+
+    df = pd.read_csv(path)
+    have = {(r, d) for r, d in session.execute(select(WeatherDaily.region, WeatherDaily.day)).all()}
+    added = 0
+    for r in df.itertuples(index=False):
+        day = date.fromisoformat(str(r.date))
+        if (r.region, day) in have:
+            continue
+
+        def val(x):
+            return None if pd.isna(x) else float(x)
+
+        session.add(WeatherDaily(region=r.region, day=day, precipitation_mm=val(r.precipitation_sum),
+                                 temp_mean_c=val(r.temperature_2m_mean), humidity_mean_pct=val(r.relative_humidity_2m_mean),
+                                 source="open-meteo" if "open-meteo" in str(r.source) else str(r.source)))
+        added += 1
+    session.commit()
+    return {"rows_added": added}

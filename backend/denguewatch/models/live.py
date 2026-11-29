@@ -40,10 +40,22 @@ def _explain(model, row: pd.DataFrame) -> list[dict]:
         return []
 
 
+def _persistence_band(session: Session, level: str, horizon: int) -> dict:
+    """Error band of the persistence baseline from the newest backtest that has one."""
+    from ..db import ModelVersion
+    for mv in session.scalars(select(ModelVersion).where(ModelVersion.level == level, ModelVersion.horizon == horizon,
+                                                         ModelVersion.model_type == "persistence")
+                              .order_by(ModelVersion.id.desc())):
+        band = json.loads(mv.backtest_scores or "{}").get("band") or {}
+        if band:
+            return band
+    return {}
+
+
 def issue_forecasts(session: Session) -> dict:
     horizons = get_settings().section("models").get("horizons", [1, 2])
     stats = {"issued": 0, "already_issued": 0, "fallback": 0, "skipped": []}
-    tables = {level: feature_table(session, level) for level in ("national", "regional", "division")}
+    tables = {level: feature_table(session, level) for level in ("national", "division", "regional")}
     newest = max((t["week_start"][t["y"].notna()].max() for t in tables.values() if not t.empty and t["y"].notna().any()),
                  default=None)
     for level, feats in tables.items():
@@ -92,11 +104,15 @@ def issue_forecasts(session: Session) -> dict:
                         continue
                 value = float(model.predict(row)[0])
                 band = json.loads(mv.backtest_scores).get("band", {}) if (mv and name == mv.model_type and mv.backtest_scores) else {}
+                band_note = None
+                if not band and name == "persistence":
+                    band = _persistence_band(session, level, h)
+                    band_note = "80% range from the community-data backtest of persistence" if band else None
                 lo = hi = None
                 if band:
                     lo = max(0.0, math.expm1(math.log1p(value) + band["log_lo"]))
                     hi = math.expm1(math.log1p(value) + band["log_hi"])
-                expl = {"model": name, "note": reason,
+                expl = {"model": name, "note": reason, "interval_note": band_note,
                         "top_factors": _explain(model, row) if name in ("poisson", "ridge_log") else [],
                         "last_week_admissions": float(row["lag_1"].iloc[0])}
                 session.add(Forecast(region=region, issued_for_week=origin.date(), target_week_start=target, horizon=h,

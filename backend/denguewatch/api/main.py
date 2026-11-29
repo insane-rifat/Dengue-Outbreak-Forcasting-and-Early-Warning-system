@@ -21,10 +21,11 @@ from sqlalchemy import func, select
 from .. import __version__
 from ..config import get_settings
 from ..db import utcnow
-from ..db import (Alert, Forecast, ForecastEvaluation, JobRun, ModelVersion, MonitorEvent, RiskAssessment,
+from ..db import (Alert, DailyAdmission, Forecast, ForecastEvaluation, JobRun, ModelVersion, MonitorEvent, RiskAssessment,
                   SourceDocument, WeeklyAdmission, get_session)
 from ..regions import DHAKA_DIV_TOTAL, NATIONAL, REGIONS, series_name
-from ..risk.classify import DISCLAIMER_BN, DISCLAIMER_EN
+from ..risk.classify import DISCLAIMER_BN, DISCLAIMER_EN, thresholds_with_fallback
+from ..risk.freshness import freshness, widen
 from . import auth
 
 app = FastAPI(title="DengueWatch Bangladesh API", version=__version__,
@@ -46,6 +47,12 @@ def db():
 ALL_CODES = list(REGIONS) + [DHAKA_DIV_TOTAL, NATIONAL]
 
 
+def newest_report_date(s):
+    """Date of the newest accepted, observed DGHS daily figure (from a PDF or an imported CSV)."""
+    return s.scalar(select(func.max(DailyAdmission.report_date)).where(DailyAdmission.is_current.is_(True),
+                                                                      DailyAdmission.status == "observed"))
+
+
 def region_name(code: str) -> dict:
     en, bn = series_name(code)
     return {"code": code, "name_en": en, "name_bn": bn}
@@ -62,13 +69,14 @@ def status(s=Depends(db)):
                                             JobRun.status == "success").order_by(JobRun.id.desc()))
     last = s.scalar(select(JobRun).where(JobRun.job_name == "run-daily", JobRun.step.is_(None)).order_by(JobRun.id.desc()))
     latest_week = s.scalar(select(func.max(WeeklyAdmission.week_start)).where(WeeklyAdmission.complete.is_(True)))
-    latest_doc = s.scalar(select(func.max(SourceDocument.report_date)).where(SourceDocument.parse_status == "accepted"))
+    latest_doc = newest_report_date(s)
     stale = last_ok is None or (utcnow() - (last_ok.finished_at or last_ok.started_at)) > STALE_AFTER
     review = s.scalar(select(func.count()).where(SourceDocument.parse_status.in_(["review", "failed"])))
     return {
         "last_successful_run": last_ok.finished_at if last_ok else None,
         "last_run": {"status": last.status, "started_at": last.started_at, "message": last.message} if last else None,
         "stale": stale, "latest_complete_week": latest_week, "latest_report_date": latest_doc,
+        "freshness": freshness(latest_doc),
         "review_queue": review, "disclaimer_en": DISCLAIMER_EN, "disclaimer_bn": DISCLAIMER_BN,
     }
 
@@ -91,24 +99,29 @@ def _latest_assessments(s, horizon_target: int = 1):
 def overview(s=Depends(db)):
     rows = []
     assessments = _latest_assessments(s)
+    fr = freshness(newest_report_date(s))
+    _, tsrc = thresholds_with_fallback(s)
     for code in ALL_CODES:
         last_week = s.scalar(select(WeeklyAdmission).where(WeeklyAdmission.region == code, WeeklyAdmission.complete.is_(True))
                              .order_by(WeeklyAdmission.week_start.desc()))
         fcs = {}
         if last_week:
             for f in s.scalars(select(Forecast).where(Forecast.region == code, Forecast.issued_for_week == last_week.week_start)):
+                dlo, dhi = widen(f.original_value, f.lower_80, f.upper_80, fr["widen_factor"])
                 fcs[f"h{f.horizon}"] = {"target_week": f.target_week_start, "value": f.original_value,
                                         "lower_80": f.lower_80, "upper_80": f.upper_80, "model": f.model_name,
-                                        "used_fallback": f.used_fallback}
+                                        "display_lower_80": dlo, "display_upper_80": dhi,
+                                        "reliable": fr["reliable"], "used_fallback": f.used_fallback}
         ra = assessments.get(code)
         rows.append({**region_name(code),
                      "last_week": {"week_start": last_week.week_start, "admissions": last_week.admissions} if last_week else None,
                      "forecasts": fcs,
                      "risk": {"level": ra.level, "raw_level": ra.raw_level, "advisory_en": ra.advisory_en,
                               "advisory_bn": ra.advisory_bn, "moderate_threshold": ra.moderate_threshold,
-                              "high_threshold": ra.high_threshold, "target_week": ra.target_week_start} if ra else None})
+                              "high_threshold": ra.high_threshold, "target_week": ra.target_week_start,
+                              "threshold_source": tsrc.get(code)} if ra else None})
     alerts = s.scalars(select(Alert).where(Alert.active.is_(True))).all()
-    return {"regions": rows, "active_alerts": [{"region": a.region, "level": a.level, "first_raised": a.first_raised,
+    return {"regions": rows, "freshness": fr, "active_alerts": [{"region": a.region, "level": a.level, "first_raised": a.first_raised,
                                                  "last_confirmed": a.last_confirmed, "reason": a.reason} for a in alerts],
             "disclaimer_en": DISCLAIMER_EN, "disclaimer_bn": DISCLAIMER_BN}
 
@@ -149,6 +162,32 @@ def latest_forecasts(s=Depends(db)):
         {**region_name(f.region), "horizon": f.horizon, "target_week": f.target_week_start, "value": f.original_value,
          "lower_80": f.lower_80, "upper_80": f.upper_80, "model": f.model_name, "used_fallback": f.used_fallback,
          "explanation": json.loads(f.explanation) if f.explanation else None} for f in fcs]}
+
+
+@app.get("/api/conditions")
+def conditions(s=Depends(db)):
+    """Weather-based mosquito breeding conditions (Low/Medium/High). Weather only, not a case count."""
+    from ..risk.conditions import latest_conditions
+    return latest_conditions(s)
+
+
+@app.get("/api/conditions/{code}")
+def conditions_history(code: str, weeks: int = 104, s=Depends(db)):
+    from ..risk.conditions import conditions_table
+    code = code.upper()
+    t = conditions_table(s, [code])
+    if t.empty:
+        raise HTTPException(404, "no weather for this region")
+    return {"region": region_name(code), "weeks": json.loads(t.tail(weeks).to_json(orient="records"))}
+
+
+@app.get("/api/study")
+def study():
+    """Results of training on community data and testing on official 2026 weeks."""
+    p = get_settings().root / "docs" / "community_study.json"
+    if not p.exists():
+        raise HTTPException(404, "study not run yet: python -m denguewatch community-study")
+    return json.loads(p.read_text())
 
 
 @app.get("/api/models")

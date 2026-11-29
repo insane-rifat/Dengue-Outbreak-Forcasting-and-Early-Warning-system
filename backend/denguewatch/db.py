@@ -106,6 +106,21 @@ class WeeklyAdmission(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
 
+class CommunityWeekly(Base):
+    """Weekly admissions built from COMMUNITY (unverified, secondary) data. Used only to train
+    models and set risk thresholds. Never mixed into weekly_admissions, which is official only."""
+
+    __tablename__ = "community_weekly"
+    __table_args__ = (UniqueConstraint("region", "week_start"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    region: Mapped[str] = mapped_column(String(20))
+    week_start: Mapped[date] = mapped_column(Date)
+    admissions: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    days_observed: Mapped[int] = mapped_column(Integer)
+    complete: Mapped[bool] = mapped_column(Boolean)
+    sources: Mapped[str] = mapped_column(String(120))
+
+
 class WeatherDaily(Base):
     __tablename__ = "weather_daily"
     __table_args__ = (UniqueConstraint("region", "day"),)

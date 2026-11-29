@@ -5,15 +5,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
-from ..data.aggregate import weekly_frame
 from ..db import Alert, Forecast, RiskAssessment
-from .classify import advisory, apply_persistence, compute_thresholds, raw_level
+from .classify import advisory, apply_persistence, raw_level, thresholds_with_fallback
 
 
 def assess_risk(session: Session, horizon: int = 1) -> dict:
     """Risk is based on the 1-week-ahead forecast (the most reliable horizon)."""
-    weekly = weekly_frame(session, complete_only=True)
-    thresholds = compute_thresholds(weekly) if not weekly.empty else {}
+    thresholds, _sources = thresholds_with_fallback(session)
     stats = {"assessed": 0, "no_threshold": [], "alerts_raised": 0, "alerts_closed": 0}
     needed = int(get_settings().section("risk").get("high_persistence_updates", 2))
     regions = session.scalars(select(Forecast.region).distinct()).all()

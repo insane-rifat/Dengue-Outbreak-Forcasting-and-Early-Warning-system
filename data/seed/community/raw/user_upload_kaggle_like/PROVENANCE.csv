@@ -1,0 +1,2 @@
+file,sha256,source,received_at,notes
+dengu_dataset.csv,13b7e0c8439b2839a23687a284c3745f10a3eceedf37bc16f3c8268e88e68f01,uploaded by user in project chat (likely Kaggle district-wise-dengue-dataset-for-bangladesh v1),2026-11-29T21:42:01Z,8 divisions daily 2019-08-27..2023-08-21 with gaps; 24 all-zero days treated as suspected missing; mixed date formats; Sylet/Chottogram spellings

@@ -14,7 +14,7 @@ const GRID = {
 const SHORT = { DHAKA_DIV: 'DHAKA (out of CC)', DHAKA_DIV_TOTAL: 'DHAKA DIV (all)' }
 
 export default function RegionalExplorer() {
-  const { code = 'DNCC' } = useParams()
+  const { code = 'NATIONAL' } = useParams()
   const nav = useNavigate()
   const { t, lang } = useLang()
   const overview = useApi('/overview')
@@ -70,8 +70,8 @@ export default function RegionalExplorer() {
                 <Tooltip />
                 <Legend />
                 <Line type="monotone" dataKey="actual" name={t('actual')} stroke="#1f2937" dot={false} connectNulls={false} strokeWidth={2} />
-                <Line type="monotone" dataKey="h1" name={t('forecast_1')} stroke="#2563eb" strokeDasharray="5 3" />
-                <Line type="monotone" dataKey="h2" name={t('forecast_2')} stroke="#d97706" strokeDasharray="2 3" />
+                <Line type="monotone" dataKey="h1" name={t('forecast_1')} stroke="#2563eb" strokeDasharray="5 3" dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="h2" name={t('forecast_2')} stroke="#d97706" strokeDasharray="2 3" dot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
             <p className="note">{t('incomplete_week')}</p>

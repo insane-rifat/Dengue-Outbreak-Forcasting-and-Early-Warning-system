@@ -21,3 +21,4 @@ models/artifacts/
 frontend/node_modules/
 frontend/dist/
 data/logs/
+frontend/public/data/

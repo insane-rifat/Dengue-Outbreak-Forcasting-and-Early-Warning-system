@@ -125,8 +125,12 @@ def approved_version(session: Session, level: str, horizon: int) -> ModelVersion
 
 def load_model(mv: ModelVersion):
     if mv.model_type in CANDIDATES:
-        if not mv.file_path or not Path(mv.file_path).exists():
+        path = Path(mv.file_path) if mv.file_path else None
+        if path is not None and not path.exists():
+            # The database may have moved to another machine (e.g. the GitHub job): look in model_dir.
+            path = get_settings().path("model_dir") / path.name
+        if path is None or not path.exists():
             raise FileNotFoundError(f"model file missing: {mv.file_path}")
-        return joblib.load(mv.file_path)
+        return joblib.load(path)
     m = make_model(mv.model_type)
     return m.fit(pd.DataFrame(), mv.horizon)

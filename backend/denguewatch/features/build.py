@@ -46,6 +46,11 @@ def weekly_weather(session: Session) -> pd.DataFrame:
     }).reset_index()
     out.loc[out["n"] < 7, ["temp_mean", "humidity_mean"]] = np.nan
     out = out.drop(columns="n")
+    # Dhaka division including the city corporations = average of its three points.
+    from ..regions import DHAKA_DIV_TOTAL, DHAKA_PARTS
+    dt = out[out["region"].isin(DHAKA_PARTS)].groupby("week_start")[WEATHER_VARS].mean().reset_index()
+    dt["region"] = DHAKA_DIV_TOTAL
+    out = pd.concat([out, dt], ignore_index=True)
     # National weather = average of the ten region points.
     nat = out[out["region"].isin(REGION_CODES)].groupby("week_start")[WEATHER_VARS].mean().reset_index()
     nat["region"] = NATIONAL

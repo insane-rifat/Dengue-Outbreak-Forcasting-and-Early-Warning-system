@@ -169,17 +169,34 @@ def store_document(
 def collect_new_reports(session: Session, fetcher: Fetcher | None = None, limit: int | None = None,
                         since: date | None = None) -> dict:
     """Read the archive pages and download every report not yet stored."""
+    import os
+
     fetcher = fetcher or Fetcher()
     cfg = get_settings().section("dghs")
+    if since is None and os.environ.get("DENGUEWATCH_COLLECT_SINCE"):
+        # Used by the GitHub job: the seed already holds everything before this date.
+        since = date.fromisoformat(os.environ["DENGUEWATCH_COLLECT_SINCE"])
     known_urls = set(session.scalars(select(SourceDocument.url)).all())
     found: dict[str, ReportLink] = {}
+    page_errors: list[str] = []
     for page in cfg.get("archive_pages", []):
-        resp = fetcher.get(page)
+        try:
+            resp = fetcher.get(page)
+        except requests.RequestException as exc:
+            # One archive being down (the old DGHS dashboard often returns 502) must not stop
+            # collection from the other list.
+            page_errors.append(f"{page}: {exc}")
+            continue
         for link in discover_links(resp.text, page):
             found.setdefault(link.url, link)
     for base in cfg.get("paged_list_pages", []):
         for n in range(1, int(cfg.get("max_list_pages", 50)) + 1):
-            links = discover_links_paged_list(fetcher.get(f"{base}&page={n}").text)
+            try:
+                page_html = fetcher.get(f"{base}&page={n}").text
+            except requests.RequestException as exc:
+                page_errors.append(f"{base} page {n}: {exc}")
+                break
+            links = discover_links_paged_list(page_html)
             if not links:
                 break
             new = [l for l in links if l.url not in found]
@@ -187,13 +204,18 @@ def collect_new_reports(session: Session, fetcher: Fetcher | None = None, limit:
                 found.setdefault(link.url, link)
             if not new or all(l.url in known_urls for l in links):
                 break  # the list is newest first: once a page holds nothing new, stop
+            if since and all(l.report_date and l.report_date < since for l in links):
+                break
     todo = [l for l in found.values() if l.url not in known_urls]
     if since:
         todo = [l for l in todo if l.report_date is None or l.report_date >= since]
     todo.sort(key=lambda l: (l.report_date or date.min))
     if limit:
         todo = todo[:limit]
-    stats = {"links_found": len(found), "to_download": len(todo), "downloaded": 0, "duplicates": 0, "failed": 0, "errors": []}
+    if not found and page_errors:
+        raise requests.ConnectionError("no DGHS list page could be read: " + "; ".join(page_errors))
+    stats = {"links_found": len(found), "to_download": len(todo), "downloaded": 0, "duplicates": 0, "failed": 0,
+             "errors": list(page_errors)}
     for link in todo:
         try:
             resp = fetcher.get(link.url)

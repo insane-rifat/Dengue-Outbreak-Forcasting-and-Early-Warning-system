@@ -1,4 +1,4 @@
-import { useApi } from '../api.js'
+import { exportUrl, useApi } from '../api.js'
 import { useLang } from '../i18n/index.jsx'
 import { Status, fmt, regionLabel } from '../components/common.jsx'
 
@@ -11,7 +11,7 @@ export default function ForecastCenter() {
       <Status loading={loading} error={error} empty={!loading && !error && fcs.length === 0} />
       {fcs.length > 0 && (
         <>
-          <p>{t('issued_for')}: <strong>{data.issued_for_week}</strong> · <a href="/api/export/forecasts.csv">{t('download_csv')}</a></p>
+          <p>{t('issued_for')}: <strong>{data.issued_for_week}</strong> · <a href={exportUrl('forecasts.csv')}>{t('download_csv')}</a></p>
           <table>
             <thead><tr><th>{t('region')}</th><th>h</th><th>{t('target_week')}</th><th>{t('value')}</th><th>{t('interval')}</th><th>{t('model')}</th><th>{t('why')}</th></tr></thead>
             <tbody>

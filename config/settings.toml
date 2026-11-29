@@ -42,6 +42,18 @@ horizons = [1, 2]
 holdout_years = [2026]
 min_train_weeks = 52
 
+[community_study]
+# Training on COMMUNITY (unverified secondary) data, testing on OFFICIAL DGHS weeks.
+# The community history is 2019-08 to 2024-12. The last community season is used to pick a model;
+# the official weeks from test_start are touched once as the final test.
+validation_season = 2024
+test_start = "2026-09-01"
+# Seasonal naive needs last year's value, which does not exist for 2026 (no 2025 data), so it is left out.
+models = ["persistence", "poisson", "ridge_log", "random_forest", "hist_gb_poisson"]
+# Approve the chosen model for live use only if its MAE on the official test is lower than persistence's.
+auto_approve_if_beats_persistence = true
+refit_every = 4
+
 [monitoring]
 # Fallback rule: if the ML model was worse than persistence over the last N complete weeks, use persistence.
 fallback_window_weeks = 6
@@ -56,3 +68,25 @@ high_percentile = 90
 in_season_months = [6, 7, 8, 9, 10, 11]
 # High is only raised after this many consecutive elevated updates.
 high_persistence_updates = 2
+
+[conditions]
+# Weather-based "conditions favour mosquito breeding" indicator. This is about WEATHER only,
+# not a case count and not a forecast. Each part scores 1 (favourable), 0.5 (partly) or 0.
+temp_favourable_c = [25.0, 32.0]      # weekly mean temperature range most favourable for Aedes
+temp_partial_c = [22.0, 34.0]
+humidity_favourable_pct = 70.0
+humidity_partial_pct = 60.0
+rain_window_weeks = 2                 # rain in the last N weeks (standing water)
+rain_favourable_mm = 20.0
+rain_partial_mm = 5.0
+high_score = 3.0                      # total out of 3: High only when all three are fully met
+medium_score = 1.5
+
+[freshness]
+# Data age = days since the newest accepted DGHS report. Labels: fresh, ageing, stale, not reliable.
+fresh_days = 3
+ageing_days = 7
+not_reliable_after_days = 14
+# Shown intervals widen with data age (display only; stored forecasts never change):
+# log-width is multiplied by 1 + widen_per_week * weeks_of_age_beyond_fresh.
+widen_per_week = 0.5

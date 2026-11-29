@@ -1,6 +1,28 @@
 // Small helper for calling the backend. Every page gets its data from here, never from hard-coded numbers.
+//
+// Two modes:
+// - normal (laptop): calls the FastAPI server at /api/...
+// - static (GitHub Pages, built with VITE_STATIC=1): reads JSON files exported by
+//   `python -m denguewatch export-static`, e.g. /api/overview -> data/overview.json.
+//   The daily GitHub job re-exports them, so the numbers still come from the database.
+export const STATIC = import.meta.env.VITE_STATIC === '1'
+const BASE = import.meta.env.BASE_URL || '/'
+
+export function dataUrl(path) {
+  const clean = path.split('?')[0].replace(/^\//, '')
+  return `${BASE}data/${clean}.json`
+}
+
+export function exportUrl(name) {
+  return STATIC ? `${BASE}data/export/${name}` : `/api/export/${name}`
+}
+
 export async function api(path, options = {}) {
-  const res = await fetch(`/api${path}`, { credentials: 'include', ...options })
+  const url = STATIC ? dataUrl(path) : `/api${path}`
+  if (STATIC && options.method && options.method !== 'GET') {
+    throw new Error('This public demo is read-only. Admin actions work on the laptop version.')
+  }
+  const res = await fetch(url, STATIC ? {} : { credentials: 'include', ...options })
   if (!res.ok) {
     let detail = res.statusText
     try { detail = (await res.json()).detail || detail } catch { /* not JSON */ }
