@@ -19,7 +19,7 @@ BULLETIN = re.compile(r"dengue.*(hospitali|die|death|claims|lives|cases|patients
 DELAY = 2.0
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--max-pages", type=int, default=400); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--max-pages", type=int, default=400); ap.add_argument("--start-page", type=int, default=1); a = ap.parse_args()
     s = requests.Session(); s.headers["User-Agent"] = UA
     OUT.mkdir(parents=True, exist_ok=True)
     seen = set()
@@ -29,8 +29,11 @@ def main():
     mf = MANIFEST.open("a", newline=""); w = csv.DictWriter(mf, fieldnames=FIELDS)
     if new_file: w.writeheader()
     empty_pages = 0
-    for page in range(1, a.max_pages + 1):
-        r = s.get("https://unb.com.bd/search", params={"q": "dengue", "page": page}, timeout=60)
+    for page in range(a.start_page, a.max_pages + 1):
+        try:
+            r = s.get("https://unb.com.bd/search", params={"q": "dengue", "page": page}, timeout=60)
+        except requests.RequestException as e:
+            print("page", page, "error", e, "- waiting 60s", flush=True); time.sleep(60); continue
         links = sorted(set(re.findall(r'href="(https://unb\.com\.bd/category/[^"]+/(\d+))"', r.text)))
         cand = [u for u, _ in links if BULLETIN.search(u.rsplit("/", 2)[-2])]
         print(f"page {page}: {len(links)} links, {len(cand)} bulletin-like", flush=True)
