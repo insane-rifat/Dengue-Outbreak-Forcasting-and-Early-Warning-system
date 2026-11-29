@@ -1,6 +1,6 @@
 import { exportUrl, useApi } from '../api.js'
 import { useLang } from '../i18n/index.jsx'
-import { Status, fmt, regionLabel } from '../components/common.jsx'
+import { MethodSummary, Status, fmt, modelLabel, regionLabel } from '../components/common.jsx'
 
 export default function ForecastCenter() {
   const { t, lang } = useLang()
@@ -8,6 +8,7 @@ export default function ForecastCenter() {
   const fcs = data?.forecasts || []
   return (
     <section>
+      <MethodSummary />
       <Status loading={loading} error={error} empty={!loading && !error && fcs.length === 0} />
       {fcs.length > 0 && (
         <>
@@ -22,7 +23,7 @@ export default function ForecastCenter() {
                   <td>{f.target_week}</td>
                   <td><strong>{fmt(f.value)}</strong></td>
                   <td>{f.lower_80 != null ? `${fmt(f.lower_80)} – ${fmt(f.upper_80)}` : '–'}</td>
-                  <td>{f.model}{f.used_fallback ? ` (${t('fallback')})` : ''}</td>
+                  <td>{modelLabel(t, f.model)}{f.used_fallback ? ` (${t('fallback')})` : ''}</td>
                   <td className="small">
                     {f.explanation?.top_factors?.length
                       ? f.explanation.top_factors.slice(0, 3).map((x) => `${x.feature} (${x.contribution > 0 ? '+' : ''}${x.contribution.toFixed(2)})`).join(', ')

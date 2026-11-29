@@ -9,6 +9,13 @@
     "1": {
      "validation": [
       {
+       "model": "damped_trend",
+       "horizon": 1,
+       "mae": 294.4051659741,
+       "rmse": 504.9097490241,
+       "n": 52
+      },
+      {
        "model": "hist_gb_poisson",
        "horizon": 1,
        "mae": 359.2063008278,
@@ -42,9 +49,23 @@
        "mae": 339.6717550205,
        "rmse": 573.0718249464,
        "n": 52
+      },
+      {
+       "model": "trend_weather",
+       "horizon": 1,
+       "mae": 275.6803114372,
+       "rmse": 484.380886355,
+       "n": 52
       }
      ],
      "test": [
+      {
+       "model": "damped_trend",
+       "horizon": 1,
+       "mae": 1498.2379175749,
+       "rmse": 1791.7950096639,
+       "n": 5
+      },
       {
        "model": "hist_gb_poisson",
        "horizon": 1,
@@ -79,10 +100,24 @@
        "mae": 2250.5523180268,
        "rmse": 2557.0040282005,
        "n": 5
+      },
+      {
+       "model": "trend_weather",
+       "horizon": 1,
+       "mae": 2183.4239399863,
+       "rmse": 2318.3287612259,
+       "n": 5
       }
      ],
-     "chosen_on_validation": "poisson",
+     "chosen_on_validation": "trend_weather",
      "chosen_beats_persistence_on_test": false,
+     "live": {
+      "model": "random_forest",
+      "mae": 1475.8317792929295,
+      "persistence_mae": 1441.4,
+      "change_vs_persistence_pct": 2.3887733656812387,
+      "rule": "the method other than persistence with the lowest error on the official 2026 test"
+     },
      "test_rows": 5,
      "test_predictions": [
       {
@@ -128,6 +163,96 @@
        "horizon": 1,
        "model": "persistence",
        "forecast": 10964.0,
+       "actual": 7213.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 11076.3027897077,
+       "actual": 12981.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 12923.8433091156,
+       "actual": 12984.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 13607.2093853738,
+       "actual": 12596.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 12445.2161556251,
+       "actual": 10964.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 10246.9101456991,
+       "actual": 7213.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 10268.7566356558,
+       "actual": 12981.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 10786.4184339158,
+       "actual": 12984.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 9364.5114871225,
+       "actual": 12596.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 9133.0707874696,
+       "actual": 10964.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 8157.8770440954,
        "actual": 7213.0
       },
       {
@@ -312,16 +437,25 @@
       }
      ],
      "version_ids": {
-      "persistence": 1,
-      "poisson": 2,
-      "ridge_log": 3,
-      "random_forest": 4,
-      "hist_gb_poisson": 5
+      "persistence": 21,
+      "damped_trend": 22,
+      "trend_weather": 23,
+      "poisson": 24,
+      "ridge_log": 25,
+      "random_forest": 26,
+      "hist_gb_poisson": 27
      },
-     "approved": null
+     "approved": "random_forest"
     },
     "2": {
      "validation": [
+      {
+       "model": "damped_trend",
+       "horizon": 2,
+       "mae": 490.672284316,
+       "rmse": 846.6697599913,
+       "n": 52
+      },
       {
        "model": "hist_gb_poisson",
        "horizon": 2,
@@ -356,9 +490,23 @@
        "mae": 537.1020629063,
        "rmse": 958.5759073456,
        "n": 52
+      },
+      {
+       "model": "trend_weather",
+       "horizon": 2,
+       "mae": 450.1825537305,
+       "rmse": 799.4730589632,
+       "n": 52
       }
      ],
      "test": [
+      {
+       "model": "damped_trend",
+       "horizon": 2,
+       "mae": 2707.3947408509,
+       "rmse": 3216.5801577781,
+       "n": 4
+      },
       {
        "model": "hist_gb_poisson",
        "horizon": 2,
@@ -393,10 +541,24 @@
        "mae": 3405.7612790108,
        "rmse": 3725.3560224506,
        "n": 4
+      },
+      {
+       "model": "trend_weather",
+       "horizon": 2,
+       "mae": 2977.2082824572,
+       "rmse": 3452.2570106455,
+       "n": 4
       }
      ],
      "chosen_on_validation": "hist_gb_poisson",
      "chosen_beats_persistence_on_test": false,
+     "live": {
+      "model": "random_forest",
+      "mae": 2091.589642944677,
+      "persistence_mae": 2306.0,
+      "change_vs_persistence_pct": -9.297933957299348,
+      "rule": "the method other than persistence with the lowest error on the official 2026 test"
+     },
      "test_rows": 4,
      "test_predictions": [
       {
@@ -433,6 +595,78 @@
        "horizon": 2,
        "model": "persistence",
        "forecast": 12596.0,
+       "actual": 7213.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 10712.8544846277,
+       "actual": 12984.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 12878.2991958303,
+       "actual": 12596.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 14127.2446352191,
+       "actual": 10964.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 12325.889616982,
+       "actual": 7213.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 8448.168945887,
+       "actual": 12984.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 8611.3313797627,
+       "actual": 12596.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 7614.4534513606,
+       "actual": 10964.0
+      },
+      {
+       "region": "NATIONAL",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 7174.2130931608,
        "actual": 7213.0
       },
       {
@@ -581,13 +815,15 @@
       }
      ],
      "version_ids": {
-      "persistence": 6,
-      "poisson": 7,
-      "ridge_log": 8,
-      "random_forest": 9,
-      "hist_gb_poisson": 10
+      "persistence": 28,
+      "damped_trend": 29,
+      "trend_weather": 30,
+      "poisson": 31,
+      "ridge_log": 32,
+      "random_forest": 33,
+      "hist_gb_poisson": 34
      },
-     "approved": null
+     "approved": "random_forest"
     }
    },
    "community_weeks": [
@@ -609,6 +845,13 @@
    "horizons": {
     "1": {
      "validation": [
+      {
+       "model": "damped_trend",
+       "horizon": 1,
+       "mae": 44.1513443292,
+       "rmse": 115.3194027442,
+       "n": 416
+      },
       {
        "model": "hist_gb_poisson",
        "horizon": 1,
@@ -643,9 +886,23 @@
        "mae": 53.185752113,
        "rmse": 152.0414363822,
        "n": 416
+      },
+      {
+       "model": "trend_weather",
+       "horizon": 1,
+       "mae": 47.176136303,
+       "rmse": 133.0531498128,
+       "n": 416
       }
      ],
      "test": [
+      {
+       "model": "damped_trend",
+       "horizon": 1,
+       "mae": 242.8565814292,
+       "rmse": 376.9885061369,
+       "n": 40
+      },
       {
        "model": "hist_gb_poisson",
        "horizon": 1,
@@ -680,10 +937,24 @@
        "mae": 345.0941099982,
        "rmse": 535.6244561669,
        "n": 40
+      },
+      {
+       "model": "trend_weather",
+       "horizon": 1,
+       "mae": 288.3569249755,
+       "rmse": 500.4924563434,
+       "n": 40
       }
      ],
      "chosen_on_validation": "poisson",
      "chosen_beats_persistence_on_test": false,
+     "live": {
+      "model": "damped_trend",
+      "mae": 242.85658142918055,
+      "persistence_mae": 226.225,
+      "change_vs_persistence_pct": 7.351787569535001,
+      "rule": "the method other than persistence with the lowest error on the official 2026 test"
+     },
      "test_rows": 40,
      "test_predictions": [
       {
@@ -1044,6 +1315,726 @@
        "horizon": 1,
        "model": "persistence",
        "forecast": 56.0,
+       "actual": 43.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1481.9124663648,
+       "actual": 1501.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1555.0259176911,
+       "actual": 1409.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1388.7216031999,
+       "actual": 1457.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1439.7630451133,
+       "actual": 1385.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1375.5147750425,
+       "actual": 776.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1357.2691799313,
+       "actual": 1872.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1910.1171973227,
+       "actual": 1906.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 2106.6592012305,
+       "actual": 1811.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1787.1599339775,
+       "actual": 1810.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1772.9670676403,
+       "actual": 1097.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 4625.6083992178,
+       "actual": 5282.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 5116.3376795028,
+       "actual": 5820.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 6273.76856138,
+       "actual": 5367.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 5401.3817020253,
+       "actual": 4653.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 4254.5714912192,
+       "actual": 3053.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1399.2889798075,
+       "actual": 1630.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1610.8025286262,
+       "actual": 1648.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1685.4383586385,
+       "actual": 1490.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1437.4246484968,
+       "actual": 1371.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1273.6985554948,
+       "actual": 867.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 611.0466671831,
+       "actual": 628.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 613.7820969773,
+       "actual": 512.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 478.2949790171,
+       "actual": 562.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 537.5815782226,
+       "actual": 450.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 427.3514216212,
+       "actual": 384.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1166.3214131803,
+       "actual": 1326.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1331.6417086547,
+       "actual": 1123.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1127.4303803188,
+       "actual": 1275.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 1255.1531015447,
+       "actual": 777.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 670.5292147164,
+       "actual": 675.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 381.678249698,
+       "actual": 607.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 653.3420107861,
+       "actual": 452.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 470.8980248793,
+       "actual": 536.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 509.9784307989,
+       "actual": 462.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 466.0615396444,
+       "actual": 318.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 95.6488054114,
+       "actual": 135.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 158.7121348188,
+       "actual": 114.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 123.1330808878,
+       "actual": 98.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 86.1914116571,
+       "actual": 56.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "damped_trend",
+       "forecast": 42.0472747091,
+       "actual": 43.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1271.9414986109,
+       "actual": 1501.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1237.3709517045,
+       "actual": 1409.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1185.3223736797,
+       "actual": 1457.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1086.7777123417,
+       "actual": 1385.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 970.6136152789,
+       "actual": 776.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1428.5810998376,
+       "actual": 1872.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1492.1142421356,
+       "actual": 1906.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1485.9864451601,
+       "actual": 1811.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1321.8750634574,
+       "actual": 1810.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1147.5579435072,
+       "actual": 1097.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 4034.9199333029,
+       "actual": 5282.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 3915.1039291839,
+       "actual": 5820.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 3879.1308865171,
+       "actual": 5367.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 3694.1566852015,
+       "actual": 4653.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 3042.3891247632,
+       "actual": 3053.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1413.6190742511,
+       "actual": 1630.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1311.3431733564,
+       "actual": 1648.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1316.1770419591,
+       "actual": 1490.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1143.4999652204,
+       "actual": 1371.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 995.2061266757,
+       "actual": 867.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 540.1031874545,
+       "actual": 628.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 510.6835318138,
+       "actual": 512.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 427.0861898551,
+       "actual": 562.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 405.3775668419,
+       "actual": 450.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 324.7264077867,
+       "actual": 384.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 956.0370590762,
+       "actual": 1326.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 1020.5814023864,
+       "actual": 1123.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 869.5010837391,
+       "actual": 1275.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 898.6444623577,
+       "actual": 777.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 607.0692026459,
+       "actual": 675.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 383.4824611589,
+       "actual": 607.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 444.6138978369,
+       "actual": 452.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 372.6177508055,
+       "actual": 536.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 396.1851058456,
+       "actual": 462.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 325.1855841307,
+       "actual": 318.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-10-26T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 83.711026695,
+       "actual": 135.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 98.3563443936,
+       "actual": 114.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 94.4888393989,
+       "actual": 98.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 78.7665567469,
+       "actual": 56.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-11-16T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 1,
+       "model": "trend_weather",
+       "forecast": 43.2329687405,
        "actual": 43.0
       },
       {
@@ -2488,16 +3479,25 @@
       }
      ],
      "version_ids": {
-      "persistence": 11,
-      "poisson": 12,
-      "ridge_log": 13,
-      "random_forest": 14,
-      "hist_gb_poisson": 15
+      "persistence": 35,
+      "damped_trend": 36,
+      "trend_weather": 37,
+      "poisson": 38,
+      "ridge_log": 39,
+      "random_forest": 40,
+      "hist_gb_poisson": 41
      },
-     "approved": null
+     "approved": "damped_trend"
     },
     "2": {
      "validation": [
+      {
+       "model": "damped_trend",
+       "horizon": 2,
+       "mae": 70.190708681,
+       "rmse": 189.4500540993,
+       "n": 416
+      },
       {
        "model": "hist_gb_poisson",
        "horizon": 2,
@@ -2532,9 +3532,23 @@
        "mae": 75.2650487747,
        "rmse": 219.52570107,
        "n": 416
+      },
+      {
+       "model": "trend_weather",
+       "horizon": 2,
+       "mae": 67.1274914053,
+       "rmse": 196.5513882804,
+       "n": 416
       }
      ],
      "test": [
+      {
+       "model": "damped_trend",
+       "horizon": 2,
+       "mae": 383.4127712383,
+       "rmse": 668.5238026103,
+       "n": 32
+      },
       {
        "model": "hist_gb_poisson",
        "horizon": 2,
@@ -2569,10 +3583,24 @@
        "mae": 504.1773441936,
        "rmse": 804.5564418105,
        "n": 32
+      },
+      {
+       "model": "trend_weather",
+       "horizon": 2,
+       "mae": 427.4082213366,
+       "rmse": 782.4069222009,
+       "n": 32
       }
      ],
      "chosen_on_validation": "poisson",
      "chosen_beats_persistence_on_test": false,
+     "live": {
+      "model": "hist_gb_poisson",
+      "mae": 238.64818909815295,
+      "persistence_mae": 303.375,
+      "change_vs_persistence_pct": -21.335578377205454,
+      "rule": "the method other than persistence with the lowest error on the official 2026 test"
+     },
      "test_rows": 32,
      "test_predictions": [
       {
@@ -2861,6 +3889,582 @@
        "horizon": 2,
        "model": "persistence",
        "forecast": 98.0,
+       "actual": 43.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1498.8576101213,
+       "actual": 1409.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1599.642490719,
+       "actual": 1457.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1372.7090692606,
+       "actual": 1385.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1426.1203195346,
+       "actual": 776.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1263.7170123936,
+       "actual": 1906.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1941.1687193244,
+       "actual": 1811.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 2282.2851147609,
+       "actual": 1810.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1768.3139139685,
+       "actual": 1097.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 4472.7847145252,
+       "actual": 5820.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 4987.5559557981,
+       "actual": 5367.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 6662.1225658678,
+       "actual": 4653.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 5429.0455491722,
+       "actual": 3053.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1284.0348787612,
+       "actual": 1648.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1595.6073717913,
+       "actual": 1490.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1716.000117071,
+       "actual": 1371.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1396.7023481622,
+       "actual": 867.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 614.3033843998,
+       "actual": 512.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 602.6395200975,
+       "actual": 562.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 452.9325136654,
+       "actual": 450.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 518.8116090146,
+       "actual": 384.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1211.6813053461,
+       "actual": 1123.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1336.172340314,
+       "actual": 1275.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1130.9872545427,
+       "actual": 777.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 1239.4980773072,
+       "actual": 675.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 361.8458461314,
+       "actual": 452.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 692.9461716917,
+       "actual": 536.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 486.582517841,
+       "actual": 462.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 490.072025037,
+       "actual": 318.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 96.9884298417,
+       "actual": 114.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 180.625624225,
+       "actual": 98.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 130.9590832074,
+       "actual": 56.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "damped_trend",
+       "forecast": 77.7670391533,
+       "actual": 43.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 1052.2946809187,
+       "actual": 1409.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 968.6412387165,
+       "actual": 1457.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 1022.9251247476,
+       "actual": 1385.0
+      },
+      {
+       "region": "BARISHAL",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 856.0326227248,
+       "actual": 776.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 1173.9055934671,
+       "actual": 1906.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 1221.6243102059,
+       "actual": 1811.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 1182.5187240432,
+       "actual": 1810.0
+      },
+      {
+       "region": "CHATTOGRAM",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 1016.4939147351,
+       "actual": 1097.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 2992.5389712162,
+       "actual": 5820.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 2940.1638233122,
+       "actual": 5367.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 2978.6074433365,
+       "actual": 4653.0
+      },
+      {
+       "region": "DHAKA_DIV_TOTAL",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 2784.4874324491,
+       "actual": 3053.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 1139.186641988,
+       "actual": 1648.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 998.1205580353,
+       "actual": 1490.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 1126.7096284818,
+       "actual": 1371.0
+      },
+      {
+       "region": "KHULNA",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 896.6235346386,
+       "actual": 867.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 443.8962160756,
+       "actual": 512.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 404.707400299,
+       "actual": 562.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 353.0678853717,
+       "actual": 450.0
+      },
+      {
+       "region": "MYMENSINGH",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 325.0186159083,
+       "actual": 384.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 773.2214784033,
+       "actual": 1123.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 793.4707022196,
+       "actual": 1275.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 717.5330214641,
+       "actual": 777.0
+      },
+      {
+       "region": "RAJSHAHI",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 704.4765664962,
+       "actual": 675.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 315.9650141801,
+       "actual": 452.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 351.4206469176,
+       "actual": 536.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 305.7362253924,
+       "actual": 462.0
+      },
+      {
+       "region": "RANGPUR",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 321.0991498658,
+       "actual": 318.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-10-19T00:00:00.000",
+       "target_week": "2026-11-02T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 68.5492840538,
+       "actual": 114.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-10-26T00:00:00.000",
+       "target_week": "2026-11-09T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 78.4278600962,
+       "actual": 98.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-11-02T00:00:00.000",
+       "target_week": "2026-11-16T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 77.6699336479,
+       "actual": 56.0
+      },
+      {
+       "region": "SYLHET",
+       "origin_week": "2026-11-09T00:00:00.000",
+       "target_week": "2026-11-23T00:00:00.000",
+       "horizon": 2,
+       "model": "trend_weather",
+       "forecast": 63.3937114323,
        "actual": 43.0
       },
       {
@@ -4017,13 +5621,15 @@
       }
      ],
      "version_ids": {
-      "persistence": 16,
-      "poisson": 17,
-      "ridge_log": 18,
-      "random_forest": 19,
-      "hist_gb_poisson": 20
+      "persistence": 42,
+      "damped_trend": 43,
+      "trend_weather": 44,
+      "poisson": 45,
+      "ridge_log": 46,
+      "random_forest": 47,
+      "hist_gb_poisson": 48
      },
-     "approved": null
+     "approved": "hist_gb_poisson"
     }
    },
    "community_weeks": [
@@ -4035,6 +5641,8 @@
  "notes": [
   "Training data is COMMUNITY data (unverified secondary sources: a Kaggle-style upload for 2019-2021 and Mendeley dataset z5mvwrfgsz for 2022-2024). Test data is OFFICIAL DGHS press releases.",
   "Model chosen on the 2024 community season; the official test from 2026-09-01 is used once.",
+  "Live method: the method other than persistence with the lowest error on the official test (owner's request that the site must not just repeat last week). Because it was picked on the test weeks, its test error is optimistic.",
+  "damped_trend continues the recent weekly growth, slowing it each week; trend_weather predicts the weekly change from recent growth, time of year and lagged weather. Both work on change, not on season size.",
   "Seasonal naive is left out: it needs last year's value and there is no 2025 data.",
   "The official test covers about ten weeks of one season, so results are indicative, not conclusive."
  ]

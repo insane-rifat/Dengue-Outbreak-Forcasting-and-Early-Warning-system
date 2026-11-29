@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useApi } from '../api.js'
 import { useLang } from '../i18n/index.jsx'
-import { ConditionBadge, FreshnessBadge, RiskBadge, Status, dataFreshness, fmt, regionLabel, widenRange } from '../components/common.jsx'
+import { ConditionBadge, FreshnessBadge, RiskBadge, Status, dataFreshness, fmt, modelLabel, regionLabel, widenRange } from '../components/common.jsx'
 
 export default function Overview() {
   const { t, lang } = useLang()
@@ -55,7 +55,7 @@ export default function Overview() {
                   <td className="small">{range(r.forecasts?.h1) || '–'}</td>
                   <td><RiskBadge level={r.risk?.level} />{r.risk?.threshold_source?.startsWith('community') ? <sup title={r.risk.threshold_source}> c</sup> : null}</td>
                   <td><ConditionBadge level={condBy[r.code]?.level} /></td>
-                  <td className="muted">{r.forecasts?.h1?.model}{r.forecasts?.h1?.used_fallback ? ` (${t('fallback')})` : ''}</td>
+                  <td className="muted">{modelLabel(t, r.forecasts?.h1?.model)}{r.forecasts?.h1?.used_fallback ? ` (${t('fallback')})` : ''}</td>
                 </tr>
               ))}
             </tbody>

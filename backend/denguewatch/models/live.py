@@ -55,6 +55,7 @@ def _persistence_band(session: Session, level: str, horizon: int) -> dict:
 def issue_forecasts(session: Session) -> dict:
     horizons = get_settings().section("models").get("horizons", [1, 2])
     stats = {"issued": 0, "already_issued": 0, "fallback": 0, "skipped": []}
+    handled: set[str] = set()
     tables = {level: feature_table(session, level) for level in ("national", "division", "regional")}
     newest = max((t["week_start"][t["y"].notna()].max() for t in tables.values() if not t.empty and t["y"].notna().any()),
                  default=None)
@@ -64,6 +65,9 @@ def issue_forecasts(session: Session) -> dict:
             continue
         feats = add_seasonal_columns(feats, horizons)
         for region, g in feats.groupby("region"):
+            if region in handled:
+                continue  # already forecast at a higher-priority level (national, then division)
+            handled.add(region)
             g = g[g["y"].notna()]
             if g.empty:
                 continue
@@ -76,11 +80,6 @@ def issue_forecasts(session: Session) -> dict:
                 continue
             for h in horizons:
                 target = (origin + pd.Timedelta(weeks=h)).date()
-                exists = session.scalar(select(Forecast.id).where(Forecast.region == region, Forecast.horizon == h,
-                                                                  Forecast.issued_for_week == origin.date()))
-                if exists:
-                    stats["already_issued"] += 1
-                    continue
                 mv = approved_version(session, level, h)
                 use_fallback, reason = False, None
                 model, name = None, "persistence"
@@ -102,6 +101,17 @@ def issue_forecasts(session: Session) -> dict:
                     if pd.isna(row["lag_1"].iloc[0]):
                         stats["skipped"].append(f"{region} h{h}: latest week missing")
                         continue
+                current = session.scalar(select(Forecast).where(Forecast.region == region, Forecast.horizon == h,
+                                                                Forecast.issued_for_week == origin.date(),
+                                                                Forecast.is_current.is_(True)))
+                if current is not None and current.model_name == name:
+                    stats["already_issued"] += 1
+                    continue
+                if current is not None:
+                    # The live model changed (e.g. a newly approved method). Keep the earlier forecast
+                    # unchanged as history and add the new one as the current version.
+                    current.is_current = False
+                    stats["new_versions"] = stats.get("new_versions", 0) + 1
                 value = float(model.predict(row)[0])
                 band = json.loads(mv.backtest_scores).get("band", {}) if (mv and name == mv.model_type and mv.backtest_scores) else {}
                 band_note = None
@@ -115,6 +125,8 @@ def issue_forecasts(session: Session) -> dict:
                 expl = {"model": name, "note": reason, "interval_note": band_note,
                         "top_factors": _explain(model, row) if name in ("poisson", "ridge_log") else [],
                         "last_week_admissions": float(row["lag_1"].iloc[0])}
+                if not pd.isna(row["lag_2"].iloc[0]) and row["lag_2"].iloc[0] > 0:
+                    expl["last_weekly_change_pct"] = 100.0 * (row["lag_1"].iloc[0] / row["lag_2"].iloc[0] - 1)
                 session.add(Forecast(region=region, issued_for_week=origin.date(), target_week_start=target, horizon=h,
                                      model_name=name, model_version_id=mv.id if (mv and name == mv.model_type) else None,
                                      original_value=value, corrected_value=None, lower_80=lo, upper_80=hi,

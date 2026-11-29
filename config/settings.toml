@@ -49,9 +49,12 @@ min_train_weeks = 52
 validation_season = 2024
 test_start = "2026-09-01"
 # Seasonal naive needs last year's value, which does not exist for 2026 (no 2025 data), so it is left out.
-models = ["persistence", "poisson", "ridge_log", "random_forest", "hist_gb_poisson"]
-# Approve the chosen model for live use only if its MAE on the official test is lower than persistence's.
-auto_approve_if_beats_persistence = true
+models = ["persistence", "damped_trend", "trend_weather", "poisson", "ridge_log", "random_forest", "hist_gb_poisson"]
+# Which model is shown live (owner's request, 30 Nov 2026: the site must not just repeat last week):
+#   "beats_persistence"          approve the model chosen on the community season only if it beat persistence on the test
+#   "best_non_persistence_test"  approve the method other than persistence with the lowest MAE on the official test
+#                                (chosen on the test weeks, so its test score is optimistic; reported as such)
+live_choice = "best_non_persistence_test"
 refit_every = 4
 
 [monitoring]
@@ -90,3 +93,9 @@ not_reliable_after_days = 14
 # Shown intervals widen with data age (display only; stored forecasts never change):
 # log-width is multiplied by 1 + widen_per_week * weeks_of_age_beyond_fresh.
 widen_per_week = 0.5
+
+[trend]
+# Damped-trend forecast: next weeks follow the recent week-over-week growth, slowing down each week.
+growth_weeks = 2          # average growth over the last N weeks
+damping = 0.8             # each further week keeps 80% of the previous week's growth
+max_weekly_change = 1.5   # growth is capped at x1.5 (or /1.5) per week

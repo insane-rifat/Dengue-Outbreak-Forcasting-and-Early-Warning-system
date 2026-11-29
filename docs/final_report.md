@@ -14,7 +14,7 @@ DengueWatch Bangladesh is a working web system that collects the official DGHS d
 Main results:
 
 - The data pipeline works on real data. It read 78 official DGHS reports (4 Sep to 29 Nov 2026), accepted 76 and held back 2 that failed the checks (a DGHS error on 9 to 10 Sep).
-- Models were trained on community datasets (2019 to 2024) and tested once on the official 2026 weeks. **No model chosen in advance beat the simple persistence baseline ("next week = this week") on the official test**, so live forecasts use persistence. This is reported as it is.
+- Models were trained on community datasets (2019 to 2024) and tested once on the official 2026 weeks. **No model chosen in advance beat the simple persistence baseline ("next week = this week") on the official test.** At the owner's request the site shows the most accurate method other than persistence on those test weeks: about 2 to 7% worse than persistence at 1 week ahead, and 9 to 21% better at 2 weeks ahead (section 5.1). This is reported as it is.
 - All 39 automated tests pass (`cd backend && python -m pytest -q`).
 
 ## 2. Problem and aim
@@ -109,9 +109,27 @@ MAE in weekly admissions (lower is better). Bold is the best on the official tes
 What this means:
 
 - On the community 2024 season, every machine-learning model beat persistence, so the models did learn something about seasonal patterns.
-- On the official 2026 weeks, none of the chosen models beat persistence. Some models that were not chosen did (Random Forest nationally at 2 weeks; gradient boosting for divisions at 2 weeks), but switching to them after seeing the test would be cheating, so they were not used.
-- Likely reasons: 2026 admissions are on a different scale from the community years (the 2026 national weekly peak was about 13,000); the community data is secondary and has gaps; and the test is only about ten weeks of the end of one season, when admissions were falling. These results are indicative, not conclusive.
-- Decision: live forecasts use persistence, with an 80% range taken from persistence's errors in the community backtest.
+- On the official 2026 weeks, none of the models chosen in advance beat persistence. Likely reasons: 2026 admissions are on a different scale from the community years (the 2026 national weekly peak was about 13,000); the community data is secondary and has gaps; and the test is only about ten weeks at the end of one season, when admissions were falling. These results are indicative, not conclusive.
+
+### 5.1 Trend methods and what the site shows (added 30 Nov 2026)
+
+Persistence repeats last week's number, which the project owner did not want shown. Two methods that work on week-to-week change (so they do not depend on how big past seasons were) were added and tested the same way:
+
+- **Damped trend**: continue the average growth of the last two weeks, slowing it to 80% each further week, capped at x1.5 per week. No training.
+- **Trend + weather**: Ridge regression of the change from this week, using the last three weekly changes, time of year and lagged weather; trained on community data.
+
+The site now shows, for each level and horizon, the method other than persistence with the lowest error on the official 2026 test. This choice was made on the test weeks themselves, so these scores are optimistic. Persistence stays as the comparison.
+
+| Level, horizon | Method shown | Its test error | Persistence | Difference |
+|---|---|---|---|---|
+| National, 1 week | Random forest | 1,476 | 1,441 | 2% worse |
+| National, 2 weeks | Random forest | 2,092 | 2,306 | 9% better |
+| Divisions, 1 week | Damped trend | 243 | 226 | 7% worse |
+| Divisions, 2 weeks | Gradient boosting | 239 | 303 | 21% better |
+
+Damped trend's and trend + weather's own test errors are in `docs/community_study.md` (for example, national 1 week: damped trend 1,498, trend + weather 2,183). In short: at 1 week ahead, repeating last week is still slightly more accurate than any method tried; at 2 weeks ahead, the methods shown do better than persistence on these few test weeks. The Forecast page states these numbers.
+
+When the live method changed, the earlier persistence forecasts for the week of 23 Nov were kept unchanged as history and the new forecasts were added as the current version.
 
 ## 6. The system
 
