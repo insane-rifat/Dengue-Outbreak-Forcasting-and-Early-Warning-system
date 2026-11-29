@@ -2,7 +2,7 @@
 
 A software-only web system that forecasts weekly dengue hospital admissions for each DGHS reporting region of Bangladesh, one and two weeks ahead, and shows a simple risk level (Low, Moderate, High) on a dashboard.
 
-**Live demo:** https://insane-rifat.github.io/dengue-outbreak-forcasting-and-early-warning-system/ (updated every day at 21:30 Bangladesh time by a GitHub Actions job; see "The live website" below).
+**Live demo:** https://insane-rifat.github.io/Dengue-Outbreak-Forcasting-and-Early-Warning-system/ (updated every day at 21:30 Bangladesh time by a GitHub Actions job; see "The live website" below).
 
 **Status:** student capstone (BSc Software Engineering), working prototype. The code runs end to end and its tests pass. It runs on 76 days of real, official DGHS reports (4 Sep to 29 Nov 2026). The older official archive (2019 to 2026) could not be downloaded because the DGHS server was down, so the models are **trained on community datasets** (2019 to 2024, unverified secondary data) and **tested on the official 2026 weeks**. On that test no model beat the simple persistence baseline, so live forecasts use persistence (see `docs/community_study.md` and `docs/final_report.md`). The synthetic numbers in most tests are made by a formula and are never real data; `tests/test_real_pdfs.py` uses real DGHS PDFs.
 
