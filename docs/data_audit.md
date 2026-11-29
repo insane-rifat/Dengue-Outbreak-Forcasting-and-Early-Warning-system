@@ -7,10 +7,10 @@ Status: **partly done.** Recent 2026 data is in and checked. The 2019 to Sep 202
 | Item | Result |
 |---|---|
 | Reports downloaded and read | 78 PDFs from the newer DGHS list page, dated 4 Sep to 29 Nov 2026 (files on DGHS object storage) |
-| Accepted by the pipeline | 74 report dates |
-| Sent to review | 3 dates (see below) |
+| Accepted by the pipeline | 76 report dates (after the audit fixed the date typo) |
+| Sent to review | 2 dates (see below) |
 | Missing dates (no report on the list) | 18 and 21 to 26 Sep, 9 and 10 Oct, 23 Nov 2026 |
-| Complete weeks per series | 10 of 13 weeks (national and each division) |
+| Complete weeks per series | 12 of 13 weeks (national and each division); the first week starts mid-week |
 
 The audit thread's national figures match the national numbers reported by UNB news on every bulletin day it checked.
 
@@ -23,8 +23,8 @@ The parser (`backend/denguewatch/ingest/layouts_2026.py`) reads both layouts and
 
 ## Problems the checks caught
 
-- **Two reports claim 22 Nov 2026.** The report listed as 23 Nov prints the date 22 Nov, but its year-to-date total (174,840) equals 22 Nov's (173,473) plus its own 24-hour count (1,367). So it is the 23 Nov report with a typo in its printed date. The pipeline refuses both until a person decides; this leaves the weeks of 16 and 23 Nov incomplete for now. Asked the audit thread to use the list date in such cases and record why.
-- **Rangpur year-to-date goes down:** 1,342 on 9 Sep, then 1,266 on 10 Sep. Either DGHS corrected an error or a chart label was misread. 10 and 11 Sep are in review until someone checks the 9 Sep PDF by eye.
+- **Two reports claim 22 Nov 2026.** The report listed as 23 Nov prints the date 22 Nov, but its year-to-date total (174,840) equals 22 Nov's (173,473) plus its own 24-hour count (1,367). So it is the 23 Nov report with a typo in its printed date. The pipeline refused both until a person decided. The audit thread then used the year-to-date order to date it 23 Nov and recorded why; both weeks are now complete.
+- **Rangpur year-to-date goes down:** 1,342 on 9 Sep, then 1,266 on 10 Sep. Checked by eye: the 9 Sep PDF really prints Rangpur 174 (24 hours) and 1,342 (year to date), while Rajshahi is missing that day. DGHS most likely put Rajshahi's figure under Rangpur and corrected it on 10 Sep. 10 and 11 Sep stay in review; a later improvement should also flag the day before a fall (here 9 Sep).
 
 ## What this means for the plan
 
