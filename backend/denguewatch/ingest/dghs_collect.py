@@ -76,6 +76,34 @@ def discover_links(html: str, base_url: str) -> list[ReportLink]:
     return links
 
 
+_MISC_TITLE = re.compile(r"ডেঙ্গু[^()]{0,40}\(([০-৯0-9/\\.-]+)\)")
+_OBJ_LINK = re.compile(r'href="(https://objectstorage[^"]+\.pdf)"')
+
+
+def discover_links_paged_list(html_text: str) -> list[ReportLink]:
+    """Links on the newer DGHS list page (from Sep 2026): PDFs on DGHS object storage,
+    each preceded by a title like "ডেঙ্গু প্রেস রিলিজ (০৪/০৯/২০২৬)". Adapted from the audit's discover_misc.py."""
+    import html as htmllib
+
+    out: list[ReportLink] = []
+    seen: set[str] = set()
+    for m in _OBJ_LINK.finditer(html_text):
+        context = htmllib.unescape(re.sub(r"<[^>]+>", " ", html_text[max(0, m.start() - 1500):m.start()]))
+        titles = _MISC_TITLE.findall(context)
+        if not titles or m.group(1) in seen:
+            continue
+        seen.add(m.group(1))
+        raw = titles[-1].translate(BANGLA_DIGITS).replace("\\", "/").replace(".", "/").replace("-", "/")
+        d = None
+        try:
+            dd, mm, yy = raw.split("/")
+            d = date(int(yy), int(mm), int(dd))
+        except ValueError:
+            pass
+        out.append(ReportLink(url=m.group(1), report_date=d, link_text=f"ডেঙ্গু প্রেস রিলিজ ({titles[-1]})"))
+    return out
+
+
 class Fetcher:
     """Small wrapper around requests with retries, a delay and a user agent."""
 
@@ -149,6 +177,16 @@ def collect_new_reports(session: Session, fetcher: Fetcher | None = None, limit:
         resp = fetcher.get(page)
         for link in discover_links(resp.text, page):
             found.setdefault(link.url, link)
+    for base in cfg.get("paged_list_pages", []):
+        for n in range(1, int(cfg.get("max_list_pages", 50)) + 1):
+            links = discover_links_paged_list(fetcher.get(f"{base}&page={n}").text)
+            if not links:
+                break
+            new = [l for l in links if l.url not in found]
+            for link in links:
+                found.setdefault(link.url, link)
+            if not new or all(l.url in known_urls for l in links):
+                break  # the list is newest first: once a page holds nothing new, stop
     todo = [l for l in found.values() if l.url not in known_urls]
     if since:
         todo = [l for l in todo if l.report_date is None or l.report_date >= since]

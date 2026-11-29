@@ -12,6 +12,11 @@ lock_file = "data/run.lock"
 archive_pages = [
   "https://dghs.gov.bd/pages/static-pages/dengue-press-release-gxrgtg-6a9eb4cc7a024513d1b8c896",
 ]
+# Newer list page (from 4 Sep 2026). Paged with &page=N; PDFs on DGHS object storage.
+paged_list_pages = [
+  "https://dghs.gov.bd/pages/miscellaneous-infos?filters=%7B%22miscellaneous_info_type%22%3A%226a9cf0471fa8cd87d1f50227%22%7D",
+]
+max_list_pages = 50
 # Direct PDF address pattern seen on the archive page. {ymd} = YYYYMMDD.
 pdf_url_pattern = "https://dashboard.dghs.gov.bd/osource/images/docs/vpr/{ymd}_dengue_all.pdf"
 user_agent = "DengueWatch-Bangladesh/0.1 (student capstone research; polite: 1 request per second)"

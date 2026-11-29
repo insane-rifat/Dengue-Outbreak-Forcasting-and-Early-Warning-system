@@ -2,14 +2,14 @@
 
 A software-only web system that forecasts weekly dengue hospital admissions for each DGHS reporting region of Bangladesh, one and two weeks ahead, and shows a simple risk level (Low, Moderate, High) on a dashboard.
 
-**Status:** student capstone (BSc Software Engineering), first working version. The code runs end to end and its tests pass, but **it has not yet been run on real DGHS data**. Until the data audit is done, every number you see in tests is synthetic (made by a formula), and the dashboard stays empty on a fresh install.
+**Status:** student capstone (BSc Software Engineering), first working version. The code runs end to end and its tests pass. It has been run on 74 days of real DGHS reports (4 Sep to 29 Nov 2026); the longer 2019 to 2026 history is not downloaded yet (see `docs/data_audit.md`). Until it is, forecasts use the simple persistence baseline and risk levels are not shown. The synthetic numbers in most tests are made by a formula and are never real data; `tests/test_real_pdfs.py` uses real DGHS PDFs.
 
 **This is decision support, not an official warning.** Forecasts are statistical estimates. Factors shown are associations, not causes.
 
 ## What it does
 
 - Downloads DGHS daily dengue press-release PDFs automatically, keeps every original file with its hash, and never downloads the same file twice.
-- Reads the numbers for ten regions (8 divisions, with Dhaka Division split into Dhaka North City Corporation, Dhaka South City Corporation and the rest of Dhaka Division).
+- Reads the numbers for ten regions (8 divisions, with Dhaka Division split into Dhaka North City Corporation, Dhaka South City Corporation and the rest of Dhaka Division). Since 26 Oct 2026 DGHS reports only 8 divisions, with Dhaka including the city corporations; the system keeps one consistent "Dhaka Division (including city corporations)" series across both formats.
 - Checks every report: the regions must add up to the report's own national total, and year-to-date totals must not go down. A report that fails goes to a review queue, not into the forecasts.
 - Builds weekly totals. A missing report is never counted as zero; a week with missing days is either rebuilt from the year-to-date totals or marked incomplete.
 - Fetches daily weather (Open-Meteo, NASA POWER as backup).
@@ -73,7 +73,7 @@ On macOS or Linux use `source .venv/bin/activate` and `cp` instead of `copy`.
 
 All commands below are run from the `backend` folder with the virtual environment active.
 
-1. **Check the code works:** `python -m pytest -q` (about 2 minutes; all tests should pass).
+1. **Check the code works:** `python -m pytest -q` (about 2 minutes; all 33 tests should pass).
 2. **Collect data:** `python -m denguewatch run-daily`. The first run downloads every report in the DGHS archive (around 1,900 PDFs at one per second, so allow about an hour) and the weather history. Later runs only fetch what is new.
    - To try it on a few files first: `python -m denguewatch collect --limit 20`, then `python -m denguewatch run-daily --offline`.
 3. **See what came in:** `python -m denguewatch quality-report` lists each region's date range, missing days and the review queue.
@@ -107,7 +107,7 @@ python -m denguewatch approve-model <ID> --by "your name"
 
 ## Known limits of this version
 
-- The PDF parser was written from the description of one 2025 report and has not yet been tested on real PDFs. Reports it cannot read correctly fail the sum check and go to the review queue. See `docs/data_audit.md`.
+- The PDF reader is tested on the two 2026 layouts only. Reports from 2019 to Sep 2026 may use other layouts; any it cannot read fail the sum check and go to the review queue. See `docs/data_audit.md`.
 - A week is an ISO week (Monday to Sunday, by report date) until the audit confirms how DGHS defines its EPI weeks.
 - Weather uses one point per region; both Dhaka city corporations share the same weather.
 - The Regional Explorer shows a simple grid of regions, not yet a district map.

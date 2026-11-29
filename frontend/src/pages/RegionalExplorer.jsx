@@ -8,8 +8,10 @@ import { RiskBadge, Status, fmt, regionLabel } from '../components/common.jsx'
 // A district-level Leaflet map is planned once a public boundary file is added.
 const GRID = {
   RANGPUR: [0, 1], RAJSHAHI: [1, 0], MYMENSINGH: [1, 2], SYLHET: [1, 3],
-  DHAKA_DIV: [2, 1], DNCC: [2, 2], DSCC: [3, 2], KHULNA: [3, 0], BARISHAL: [4, 1], CHATTOGRAM: [4, 3],
+  DHAKA_DIV: [2, 1], DNCC: [2, 2], DSCC: [3, 2], DHAKA_DIV_TOTAL: [3, 1], KHULNA: [3, 0], BARISHAL: [4, 1], CHATTOGRAM: [4, 3],
 }
+
+const SHORT = { DHAKA_DIV: 'DHAKA (out of CC)', DHAKA_DIV_TOTAL: 'DHAKA DIV (all)' }
 
 export default function RegionalExplorer() {
   const { code = 'DNCC' } = useParams()
@@ -38,7 +40,7 @@ export default function RegionalExplorer() {
             className={`cell level-${(r.risk?.level || 'none').toLowerCase()} ${r.code === code ? 'selected' : ''}`}
             style={{ gridRow: GRID[r.code][0] + 1, gridColumn: GRID[r.code][1] + 1 }}
             onClick={() => nav(`/regions/${r.code}`)} title={regionLabel(r, lang)}>
-            <span>{r.code === 'DHAKA_DIV' ? 'DHAKA DIV' : r.code}</span>
+            <span>{SHORT[r.code] || r.code}</span>
             <small>{fmt(r.forecasts?.h1?.value)}</small>
           </button>
         ))}
@@ -73,7 +75,8 @@ export default function RegionalExplorer() {
               </LineChart>
             </ResponsiveContainer>
             <p className="note">{t('incomplete_week')}</p>
-            {(code === 'DNCC' || code === 'DSCC' || code === 'DHAKA_DIV') && <p className="note">{t('dhaka_note')}</p>}
+            {['DNCC', 'DSCC', 'DHAKA_DIV', 'DHAKA_DIV_TOTAL'].includes(code) && <p className="note">{t('dhaka_note')}</p>}
+            {['DNCC', 'DSCC', 'DHAKA_DIV'].includes(code) && <p className="note">{t('cc_split_note')}</p>}
           </div>
         )}
       </div>

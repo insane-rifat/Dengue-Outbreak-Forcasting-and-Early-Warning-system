@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import DailyAdmission, WeeklyAdmission
+from ..regions import DHAKA_DIV_TOTAL, DHAKA_PARTS
 
 
 def week_start(d: date) -> date:
@@ -35,9 +36,37 @@ def daily_frame(session: Session) -> pd.DataFrame:
     return df
 
 
+def add_derived_dhaka_total(daily: pd.DataFrame) -> pd.DataFrame:
+    """Add DHAKA_DIV_TOTAL = DNCC + DSCC + DHAKA_DIV for dates that report the three parts.
+
+    This gives one consistent 8-division series across the 10-region layout (to 25 Oct 2026)
+    and the 8-division layout (from 26 Oct 2026). A sum is only formed when all three parts
+    have a value; otherwise that metric stays missing. Dates that already report
+    DHAKA_DIV_TOTAL directly are left alone.
+    """
+    if daily.empty:
+        return daily
+    obs = daily[daily["status"] == "observed"]
+    have_total = set(obs.loc[obs["region"] == DHAKA_DIV_TOTAL, "report_date"])
+    parts = obs[obs["region"].isin(DHAKA_PARTS) & ~obs["report_date"].isin(have_total)]
+    rows = []
+    for d, g in parts.groupby("report_date"):
+        if len(g) != len(DHAKA_PARTS):
+            continue
+        row = {"report_date": d, "region": DHAKA_DIV_TOTAL, "status": "observed"}
+        for col in ("admissions_24h", "admissions_ytd"):
+            vals = g[col]
+            row[col] = None if vals.isna().any() else int(vals.sum())
+        rows.append(row)
+    if not rows:
+        return daily
+    return pd.concat([daily, pd.DataFrame(rows)], ignore_index=True)
+
+
 def compute_weeks(daily: pd.DataFrame) -> pd.DataFrame:
     """Pure function: daily rows -> one row per region and week."""
     out = []
+    daily = add_derived_dhaka_total(daily)
     if daily.empty:
         return pd.DataFrame(columns=["region", "week_start", "admissions", "days_observed", "method", "complete"])
     obs = daily[daily["status"] == "observed"]

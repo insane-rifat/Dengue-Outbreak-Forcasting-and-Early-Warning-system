@@ -23,7 +23,7 @@ from ..config import get_settings
 from ..db import utcnow
 from ..db import (Alert, Forecast, ForecastEvaluation, JobRun, ModelVersion, MonitorEvent, RiskAssessment,
                   SourceDocument, WeeklyAdmission, get_session)
-from ..regions import NATIONAL, REGIONS
+from ..regions import DHAKA_DIV_TOTAL, NATIONAL, REGIONS, series_name
 from ..risk.classify import DISCLAIMER_BN, DISCLAIMER_EN
 from . import auth
 
@@ -43,11 +43,12 @@ def db():
         s.close()
 
 
+ALL_CODES = list(REGIONS) + [DHAKA_DIV_TOTAL, NATIONAL]
+
+
 def region_name(code: str) -> dict:
-    if code == NATIONAL:
-        return {"code": code, "name_en": "Bangladesh (national)", "name_bn": "বাংলাদেশ (জাতীয়)"}
-    en, bn, lat, lon = REGIONS.get(code, (code, code, None, None))
-    return {"code": code, "name_en": en, "name_bn": bn, "lat": lat, "lon": lon}
+    en, bn = series_name(code)
+    return {"code": code, "name_en": en, "name_bn": bn}
 
 
 @app.get("/api/health")
@@ -74,12 +75,12 @@ def status(s=Depends(db)):
 
 @app.get("/api/regions")
 def regions():
-    return [region_name(c) for c in list(REGIONS) + [NATIONAL]]
+    return [region_name(c) for c in ALL_CODES]
 
 
 def _latest_assessments(s, horizon_target: int = 1):
     out = {}
-    for code in list(REGIONS) + [NATIONAL]:
+    for code in ALL_CODES:
         ra = s.scalar(select(RiskAssessment).where(RiskAssessment.region == code).order_by(RiskAssessment.issued_for_week.desc()))
         if ra:
             out[code] = ra
@@ -90,7 +91,7 @@ def _latest_assessments(s, horizon_target: int = 1):
 def overview(s=Depends(db)):
     rows = []
     assessments = _latest_assessments(s)
-    for code in list(REGIONS) + [NATIONAL]:
+    for code in ALL_CODES:
         last_week = s.scalar(select(WeeklyAdmission).where(WeeklyAdmission.region == code, WeeklyAdmission.complete.is_(True))
                              .order_by(WeeklyAdmission.week_start.desc()))
         fcs = {}
@@ -115,7 +116,7 @@ def overview(s=Depends(db)):
 @app.get("/api/regions/{code}/history")
 def region_history(code: str, weeks: int = 156, s=Depends(db)):
     code = code.upper()
-    if code not in REGIONS and code != NATIONAL:
+    if code not in ALL_CODES:
         raise HTTPException(404, "unknown region")
     w = s.scalars(select(WeeklyAdmission).where(WeeklyAdmission.region == code)
                   .order_by(WeeklyAdmission.week_start.desc()).limit(weeks)).all()[::-1]

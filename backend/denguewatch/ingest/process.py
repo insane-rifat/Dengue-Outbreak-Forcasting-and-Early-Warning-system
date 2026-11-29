@@ -21,7 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
-from ..data.validate import METRICS, validate_and_accept
+from ..data.validate import METRICS, conflicting_document, validate_and_accept
 from ..db import SourceDocument
 from ..regions import ALL_SERIES
 from . import dghs_parser
@@ -58,10 +58,23 @@ def process_pending_documents(session: Session) -> dict:
             stats["review"] += 1
             session.commit()
             continue
+        if parsed.report_date and parsed.report_date != doc.report_date:
+            doc.report_date = parsed.report_date  # the date printed inside the PDF wins...
+        other = conflicting_document(session, doc, doc.report_date, parsed.values)
+        if other is not None:
+            # ...unless another report already gives different numbers for that date. That
+            # usually means a typo in one PDF's date, so a person must decide.
+            doc.parse_status = "review"
+            doc.parse_message = (f"report for {doc.report_date} differs from document {other} already accepted for "
+                                 "that date; check the printed date and the year-to-date totals")
+            doc.parser_version = dghs_parser.PARSER_VERSION
+            stats["review"] += 1
+            session.commit()
+            continue
         result = validate_and_accept(session, doc, doc.report_date, parsed.values, parsed.raw_lines,
-                                     dghs_parser.PARSER_VERSION)
-        if parsed.warnings and doc.parse_status == "review":
-            doc.parse_message = (doc.parse_message or "") + " | parser: " + "; ".join(parsed.warnings)
+                                     f"{dghs_parser.PARSER_VERSION}/{parsed.layout}")
+        if parsed.warnings:
+            doc.parse_message = ((doc.parse_message + " | ") if doc.parse_message else "") + "parser: " + "; ".join(parsed.warnings)
         stats["accepted" if result.ok else "review"] += 1
         session.commit()
     return stats
@@ -93,18 +106,28 @@ def import_csv(session: Session, content: bytes, filename: str, provenance: str)
         return {"duplicate_file": False, "accepted_dates": 0, "review_dates": 0, "errors": [doc.parse_message]}
     by_date: dict[date, dict[str, dict[str, int | None]]] = defaultdict(dict)
     errors: list[str] = []
+    conflicts: set[date] = set()
     for lineno, row in enumerate(reader, start=2):
         try:
             d = date.fromisoformat(row["report_date"].strip())
             region = row["region"].strip().upper()
             if region not in ALL_SERIES:
                 raise ValueError(f"unknown region {region!r}")
-            by_date[d][region] = {m: _int_or_none(row.get(m)) for m in METRICS}
+            vals = {m: _int_or_none(row.get(m)) for m in METRICS}
+            if region in by_date[d] and by_date[d][region] != vals:
+                conflicts.add(d)
+            by_date[d][region] = vals
         except (ValueError, KeyError) as exc:
             errors.append(f"line {lineno}: {exc}")
     accepted = review = 0
     review_reasons: dict[str, str] = {}
     for d in sorted(by_date):
+        if d in conflicts:
+            # Two different reports in the file claim the same date (for example a typo in a
+            # PDF's printed date). Neither is used until a person decides which date is right.
+            review += 1
+            review_reasons[d.isoformat()] = "two different reports in this file claim this date; check which date is right"
+            continue
         result = validate_and_accept(session, doc, d, by_date[d], parser_version="csv")
         if result.ok:
             accepted += 1

@@ -1,12 +1,17 @@
 """Read region numbers out of a DGHS dengue press-release PDF.
 
-STATUS: version 0.1 is written from a description of one 2025 report, not yet
-tested against a set of real PDFs. That is why nothing it reads is trusted
-directly: every report goes through validation (regions must add up to the
-report's own national total). A report that fails goes to the review queue,
-never into the forecasting data.
+Three layouts are known (see parse_pdf, which picks one automatically):
+- "bangla_table_2026"  (26 Oct 2026 onward): a table of 8 divisions with 6 numbers per row,
+  Dhaka division INCLUDES the two city corporations (code DHAKA_DIV_TOTAL). Tested on real PDFs.
+- "english_charts_2026" (4 Sep to 25 Oct 2026): a dashboard export where region numbers are
+  bar-chart labels for all 10 regions. Tested on real PDFs. See layouts_2026.py.
+- "generic_text": the older guess for text tables (2019-2025 reports), not yet tested on real files.
 
-How it works:
+Nothing the parser reads is trusted directly: every report goes through validation
+(regions must add up to the report's own national total). A report that fails goes
+to the review queue, never into the forecasting data.
+
+Generic layout, how it works:
 1. pdfplumber pulls the text layer out of every page (the English labels and
    numbers are clean; the Bangla layer is garbled, so we ignore it).
 2. Each line that starts with a known region name (see regions.py) is split
@@ -24,7 +29,7 @@ from pathlib import Path
 
 from ..regions import NATIONAL, REGION_CODES, match_region
 
-PARSER_VERSION = "0.1-unverified"
+PARSER_VERSION = "0.2"
 
 # Column layouts to try, in order. Each maps the n-th number on a region line to a metric.
 LAYOUTS: dict[str, list[str]] = {
@@ -110,9 +115,16 @@ def extract_text(pdf_path: Path | str) -> str:
 
 
 def parse_pdf(pdf_path: Path | str, report_date: date | None = None) -> ParsedReport:
+    """Detect the layout and parse. The date printed in the PDF wins over the list/URL date."""
+    from . import layouts_2026
+
     text = extract_text(pdf_path)
     if not text.strip():
         rep = ParsedReport(report_date=report_date, layout=None)
         rep.warnings.append("PDF has no text layer (scanned image?); needs manual entry or OCR")
         return rep
+    if "Daily Dengue Press Release" in text:
+        return layouts_2026.parse_english_charts(pdf_path, report_date)
+    if "তারিখ" in text and layouts_2026.looks_like_bangla_table(text):
+        return layouts_2026.parse_bangla_table(text, report_date)
     return parse_text(text, report_date)

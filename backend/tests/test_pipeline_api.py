@@ -21,8 +21,8 @@ def test_daily_job_offline_and_idempotent(session):
     r1 = run_daily(skip={"collect_dghs", "collect_weather"})
     assert r1["_job"]["status"] == "success", r1
     n_fc = session.scalar(select(func.count()).select_from(Forecast))
-    assert n_fc == 22  # 10 regions + national, 2 horizons
-    assert session.scalar(select(func.count()).select_from(RiskAssessment)) == 11
+    assert n_fc == 24  # 10 regions + derived Dhaka division total + national, 2 horizons
+    assert session.scalar(select(func.count()).select_from(RiskAssessment)) == 12
     fc = session.scalars(select(Forecast)).first()
     assert fc.model_name == "persistence"  # nothing approved yet, safe baseline
     r2 = run_daily(skip={"collect_dghs", "collect_weather"})
@@ -83,7 +83,7 @@ def test_api(session, monkeypatch):
     st = c.get("/api/status").json()
     assert st["stale"] is False and st["latest_complete_week"]
     ov = c.get("/api/overview").json()
-    assert len(ov["regions"]) == 11 and ov["regions"][0]["risk"]["level"] in ("Low", "Moderate", "High")
+    assert len(ov["regions"]) == 12 and ov["regions"][0]["risk"]["level"] in ("Low", "Moderate", "High")
     h = c.get("/api/regions/DNCC/history").json()
     assert h["weekly"] and h["forecasts"]
     assert c.get("/api/export/forecasts.csv").text.startswith("region,")

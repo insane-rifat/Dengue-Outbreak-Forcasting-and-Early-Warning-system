@@ -62,3 +62,12 @@ def test_store_document_is_idempotent(session):
     d1, c1 = store_document(session, b"%PDF-1.4 same bytes", "u1", date(2025, 1, 1))
     d2, c2 = store_document(session, b"%PDF-1.4 same bytes", "u2", date(2025, 1, 1))
     assert c1 and not c2 and d1.id == d2.id
+
+
+def test_discover_paged_list_links():
+    from denguewatch.ingest.dghs_collect import discover_links_paged_list
+    html = ('<div><h4>ডেঙ্গু প্রেস রিলিজ (২৭/১১/২০২৬)</h4>'
+            '<a href="https://objectstorage.example/o/office-dghs/2026/8/abc.pdf">ডাউনলোড</a></div>'
+            '<div><h4>অন্য নোটিশ</h4><a href="https://objectstorage.example/o/x.pdf">x</a></div>')
+    links = discover_links_paged_list(html)
+    assert links[0].report_date == date(2026, 11, 27)

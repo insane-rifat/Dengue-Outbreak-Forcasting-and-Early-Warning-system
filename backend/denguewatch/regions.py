@@ -27,7 +27,24 @@ NATIONAL = "NATIONAL"
 # Older reports (around 2019-2021) may split only Dhaka city vs the rest of the country.
 # These are stored as their own series, used for EDA and never mixed into the ten-region model.
 LEGACY_SERIES = {"DHAKA_ALL": "Dhaka (all, older reports)", "OUTSIDE_DHAKA": "Outside Dhaka (older reports)"}
-ALL_SERIES = REGION_CODES + [NATIONAL] + list(LEGACY_SERIES)
+# Since 26 Oct 2026 DGHS reports 8 divisions only: Dhaka division INCLUDING both city corporations.
+# For older reports this series is derived as DNCC + DSCC + DHAKA_DIV (see data/aggregate.py),
+# so one consistent 8-division series exists across both layouts.
+DHAKA_DIV_TOTAL = "DHAKA_DIV_TOTAL"
+DIVISION_CODES = [DHAKA_DIV_TOTAL] + [c for c in REGION_CODES if c not in ("DNCC", "DSCC", "DHAKA_DIV")]
+DHAKA_PARTS = ("DNCC", "DSCC", "DHAKA_DIV")
+SERIES_NAMES = {DHAKA_DIV_TOTAL: ("Dhaka Division (including city corporations)", "ঢাকা বিভাগ (সিটি কর্পোরেশনসহ)")}
+ALL_SERIES = REGION_CODES + [NATIONAL, DHAKA_DIV_TOTAL] + list(LEGACY_SERIES)
+
+
+def series_name(code: str) -> tuple[str, str]:
+    if code == NATIONAL:
+        return "Bangladesh (national)", "বাংলাদেশ (জাতীয়)"
+    if code in REGIONS:
+        return REGIONS[code][0], REGIONS[code][1]
+    if code in SERIES_NAMES:
+        return SERIES_NAMES[code]
+    return LEGACY_SERIES.get(code, code), LEGACY_SERIES.get(code, code)
 
 # Patterns matched against a lower-cased, whitespace-normalised line start.
 # Order matters: city corporations before the plain "dhaka" division.

@@ -21,7 +21,9 @@ from ..config import get_settings
 from ..data.aggregate import weekly_frame
 from ..db import ModelVersion
 from ..features.build import build_features, feature_columns, weekly_weather
-from ..regions import NATIONAL, REGION_CODES
+from ..regions import DIVISION_CODES, NATIONAL, REGION_CODES
+
+LEVEL_SERIES = {"national": [NATIONAL], "division": DIVISION_CODES, "regional": REGION_CODES}
 from .backtest import error_band, run_backtest, skill_vs_persistence, summarise
 from .candidates import CANDIDATES, make_model
 
@@ -31,10 +33,10 @@ def feature_table(session: Session, level: str) -> pd.DataFrame:
     if weekly.empty:
         return pd.DataFrame()
     weekly.loc[~weekly["complete"], "admissions"] = None
-    codes = [NATIONAL] if level == "national" else REGION_CODES
+    codes = LEVEL_SERIES[level]
     weekly = weekly[weekly["region"].isin(codes)]
-    if level == "regional":
-        # Only weeks where all ten regions have a complete value (the ten-region period).
+    if level in ("regional", "division"):
+        # Start from the first week where every series of this level has a complete value.
         wide = weekly.pivot(index="week_start", columns="region", values="admissions")
         full_weeks = wide.dropna().index
         if len(full_weeks) == 0:

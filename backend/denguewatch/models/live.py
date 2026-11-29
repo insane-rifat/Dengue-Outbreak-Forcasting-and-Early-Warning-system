@@ -43,8 +43,10 @@ def _explain(model, row: pd.DataFrame) -> list[dict]:
 def issue_forecasts(session: Session) -> dict:
     horizons = get_settings().section("models").get("horizons", [1, 2])
     stats = {"issued": 0, "already_issued": 0, "fallback": 0, "skipped": []}
-    for level in ("national", "regional"):
-        feats = feature_table(session, level)
+    tables = {level: feature_table(session, level) for level in ("national", "regional", "division")}
+    newest = max((t["week_start"][t["y"].notna()].max() for t in tables.values() if not t.empty and t["y"].notna().any()),
+                 default=None)
+    for level, feats in tables.items():
         if feats.empty:
             stats["skipped"].append(f"{level}: no complete weeks yet")
             continue
@@ -55,6 +57,11 @@ def issue_forecasts(session: Session) -> dict:
                 continue
             row = g.sort_values("week_start").tail(1)
             origin = row["week_start"].iloc[0]
+            if newest is not None and origin < newest:
+                # This series is no longer reported (e.g. DNCC/DSCC after 25 Oct 2026). Do not
+                # issue an out-of-date forecast for it.
+                stats["skipped"].append(f"{region}: latest complete week {origin.date()} is older than {newest.date()}")
+                continue
             for h in horizons:
                 target = (origin + pd.Timedelta(weeks=h)).date()
                 exists = session.scalar(select(Forecast.id).where(Forecast.region == region, Forecast.horizon == h,

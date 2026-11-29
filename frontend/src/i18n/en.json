@@ -52,5 +52,7 @@
   "review_queue": "Review queue",
   "models": "Model versions",
   "approve": "Approve",
-  "footer": "Data: DGHS daily dengue press releases. Weather: Open-Meteo (CC BY 4.0), NASA POWER backup. A student capstone project."
+  "footer": "Data: DGHS daily dengue press releases. Weather: Open-Meteo (CC BY 4.0), NASA POWER backup. A student capstone project.",
+  "cc_split_note": "Since 26 Oct 2026 DGHS reports Dhaka Division as one number that includes both city corporations. DNCC, DSCC and Dhaka (outside city corporations) therefore stop on 25 Oct 2026; 'Dhaka Division (including city corporations)' continues the series (earlier weeks are the sum of the three parts).",
+  "no_risk_note": "A risk level needs at least one past season to set each region's thresholds. Where it shows '–', the history needed has not been collected yet."
 }

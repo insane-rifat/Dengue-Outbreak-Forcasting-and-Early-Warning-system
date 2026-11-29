@@ -21,7 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import DailyAdmission, ExtractedRecord, SourceDocument
-from ..regions import LEGACY_SERIES, NATIONAL, REGION_CODES
+from ..regions import DIVISION_CODES, LEGACY_SERIES, NATIONAL, REGION_CODES
 
 METRICS = ("admissions_24h", "admissions_ytd", "deaths_24h", "deaths_ytd")
 
@@ -34,12 +34,12 @@ class ValidationResult:
 
 def check_report(values: dict[str, dict[str, int | None]], previous_ytd: dict[str, int] | None = None) -> ValidationResult:
     reasons: list[str] = []
-    regions_present = [c for c in REGION_CODES if c in values]
-    legacy_present = [c for c in LEGACY_SERIES if c in values]
-    if len(regions_present) == len(REGION_CODES):
-        parts = REGION_CODES
-    elif len(legacy_present) == len(LEGACY_SERIES) and not regions_present:
-        parts = list(LEGACY_SERIES)
+    if all(c in values for c in REGION_CODES):
+        parts = REGION_CODES                      # ten-region layout
+    elif all(c in values for c in DIVISION_CODES) and not any(c in values for c in ("DNCC", "DSCC", "DHAKA_DIV")):
+        parts = DIVISION_CODES                    # eight-division layout (from 26 Oct 2026)
+    elif all(c in values for c in LEGACY_SERIES) and not any(c in values for c in REGION_CODES):
+        parts = list(LEGACY_SERIES)               # old Dhaka / outside Dhaka split
     else:
         missing = [c for c in REGION_CODES if c not in values]
         return ValidationResult(False, [f"incomplete region set, missing: {', '.join(missing)}"])
@@ -48,17 +48,23 @@ def check_report(values: dict[str, dict[str, int | None]], previous_ytd: dict[st
     if national is None:
         reasons.append("no national total to check against")
     else:
+        checked = 0
         for metric in ("admissions_24h", "admissions_ytd"):
             total = national.get(metric)
             region_vals = [values[c].get(metric) for c in parts]
             if total is None:
                 continue
-            if any(v is None for v in region_vals):
-                reasons.append(f"{metric}: some regions have no value")
+            present = [v for v in region_vals if v is not None]
+            if not present:
                 continue
-            s = sum(region_vals)
+            checked += 1
+            # A region the report leaves out stays missing. The check still needs the
+            # reported regions to add up exactly to the report's own total.
+            s = sum(present)
             if s != total:
                 reasons.append(f"{metric}: regions sum to {s} but report total is {total}")
+        if checked == 0:
+            reasons.append("national total has no admissions figure to check against")
 
     for code, metrics in values.items():
         for metric, v in metrics.items():
@@ -145,6 +151,20 @@ def validate_and_accept(session: Session, doc: SourceDocument, report_date: date
         doc.parse_message = "; ".join(result.reasons)
     session.flush()
     return result
+
+
+def conflicting_document(session: Session, doc: SourceDocument, report_date: date,
+                         values: dict[str, dict[str, int | None]]) -> int | None:
+    """Id of another document already accepted for this date with different numbers, else None."""
+    rows = session.scalars(select(DailyAdmission).where(DailyAdmission.report_date == report_date,
+                                                        DailyAdmission.is_current.is_(True),
+                                                        DailyAdmission.status == "observed")).all()
+    for r in rows:
+        if r.document_id is None or r.document_id == doc.id or r.region not in values:
+            continue
+        if any(values[r.region].get(m) != getattr(r, m) for m in ("admissions_24h", "admissions_ytd")):
+            return r.document_id
+    return None
 
 
 def mark_missing_days(session: Session, start: date, end: date) -> int:

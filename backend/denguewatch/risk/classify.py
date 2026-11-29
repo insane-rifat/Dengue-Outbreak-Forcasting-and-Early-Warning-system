@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 from ..config import get_settings
-from ..regions import REGIONS
+from ..regions import series_name
 
 LEVELS = ["Low", "Moderate", "High"]
 
@@ -87,10 +87,7 @@ DISCLAIMER_BN = "এটি সিদ্ধান্ত গ্রহণে সহ
 
 
 def advisory(region: str, level: str, forecast_value: float, rising_note: bool = False) -> tuple[str, str]:
-    if region == "NATIONAL":
-        name_en, name_bn = "Bangladesh (national)", "বাংলাদেশ (জাতীয়)"
-    else:
-        name_en, name_bn = REGIONS.get(region, (region, region, 0, 0))[:2]
+    name_en, name_bn = series_name(region)
     n = int(round(forecast_value))
     en = f"{name_en}: about {n} admissions expected. {ADVICE_EN[level]}"
     bn = f"{name_bn}: প্রায় {n} জন ভর্তির সম্ভাবনা। {ADVICE_BN[level]}"

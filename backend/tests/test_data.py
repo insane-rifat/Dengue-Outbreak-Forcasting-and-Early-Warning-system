@@ -77,3 +77,36 @@ def test_revision_keeps_old_version(session):
     assert len(versions) == 2
     assert versions[0].is_current is False and versions[1].is_current is True
     assert versions[1].admissions_24h == versions[0].admissions_24h + 5
+
+
+def test_two_reports_claiming_same_date_go_to_review(session):
+    rows = synthetic_daily(date(2024, 3, 1), date(2024, 3, 3))
+    dup = [dict(r, admissions_24h=r["admissions_24h"] + 1, admissions_ytd=r["admissions_ytd"] + 1)
+           for r in rows if r["report_date"] == "2024-03-02"]
+    out = import_csv(session, to_csv(rows + dup), "dup.csv", "synthetic")
+    assert "2024-03-02" in out["review_reasons"]
+    assert session.scalars(select(DailyAdmission).where(DailyAdmission.report_date == date(2024, 3, 2))).all() == []
+
+
+def test_eight_division_report_and_partial_24h():
+    from denguewatch.regions import DIVISION_CODES, REGION_CODES
+    eight = {c: {"admissions_24h": 2, "admissions_ytd": 20} for c in DIVISION_CODES}
+    eight["NATIONAL"] = {"admissions_24h": 16, "admissions_ytd": 160}
+    assert check_report(eight).ok
+    ten = {c: {"admissions_24h": 1, "admissions_ytd": 10} for c in REGION_CODES}
+    ten["SYLHET"]["admissions_24h"] = None  # no bar in the chart: stays missing
+    ten["NATIONAL"] = {"admissions_24h": 9, "admissions_ytd": 100}
+    assert check_report(ten).ok
+
+
+def test_dhaka_total_is_derived_only_when_all_parts_known():
+    from denguewatch.data.aggregate import add_derived_dhaka_total
+    d = date(2026, 10, 1)
+    daily = pd.DataFrame([
+        {"report_date": d, "region": "DNCC", "admissions_24h": 5, "admissions_ytd": 50, "status": "observed"},
+        {"report_date": d, "region": "DSCC", "admissions_24h": None, "admissions_ytd": 60, "status": "observed"},
+        {"report_date": d, "region": "DHAKA_DIV", "admissions_24h": 7, "admissions_ytd": 70, "status": "observed"},
+    ])
+    out = add_derived_dhaka_total(daily)
+    tot = out[out.region == "DHAKA_DIV_TOTAL"].iloc[0]
+    assert tot.admissions_ytd == 180 and pd.isna(tot.admissions_24h)

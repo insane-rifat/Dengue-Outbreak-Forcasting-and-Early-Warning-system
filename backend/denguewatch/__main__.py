@@ -10,7 +10,7 @@ Commands
   weather                  fetch missing weather days
   weekly                   rebuild weekly totals
   quality-report           print data coverage and problems
-  train-candidate --level national|regional   backtest and save candidate models (never deploys)
+  train-candidate --level national|regional|division  backtest and save candidate models (never deploys)
   approve-model ID --by NAME                  approve a model version for live use (Gate 2)
   list-models
   hash-password            make a password hash for .env
@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("weekly")
     sub.add_parser("quality-report")
     tc = sub.add_parser("train-candidate")
-    tc.add_argument("--level", choices=["national", "regional"], required=True)
+    tc.add_argument("--level", choices=["national", "regional", "division"], required=True)
     am = sub.add_parser("approve-model")
     am.add_argument("id", type=int)
     am.add_argument("--by", required=True)

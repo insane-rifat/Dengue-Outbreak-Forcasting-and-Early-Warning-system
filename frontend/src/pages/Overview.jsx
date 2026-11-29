@@ -47,6 +47,8 @@ export default function Overview() {
             </tbody>
           </table>
           <p className="note">{t('dhaka_note')}</p>
+          <p className="note">{t('cc_split_note')}</p>
+          <p className="note">{t('no_risk_note')}</p>
         </>
       )}
     </section>
