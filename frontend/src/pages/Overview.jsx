@@ -60,6 +60,7 @@ export default function Overview() {
               ))}
             </tbody>
           </table>
+          <p className="note"><strong>{t('risk_own_history')}</strong></p>
           {widened && <p className="note">{t('widened_note')}</p>}
           {fr && !fr.reliable && <p className="note">* {t('fresh_not_reliable')}</p>}
           <p className="note">c = {t('threshold_source')}: community data 2019–2024 (unverified secondary)</p>
